@@ -17,7 +17,6 @@ import org.springframework.web.bind.annotation.RestController;
 import com.example.backend.service.existenciaAlmacenFetches;
 import com.example.backend.dto.ExistenciasMeaProjection;
 import com.example.backend.dto.ExistenciasMeaProjectionDTO;
-import com.example.backend.dto.ServiceMagsProjection;
 import com.example.backend.dto.existenciasProjection;
 import com.example.backend.dto.magcodOnly;
 import com.example.backend.dto.ArticulosPorAlmcenProjection;

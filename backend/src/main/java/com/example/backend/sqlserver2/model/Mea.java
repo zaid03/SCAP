@@ -58,12 +58,12 @@ public class Mea {
 
     @ManyToOne(fetch = FetchType.EAGER)
     @JoinColumns({
+        @JoinColumn(name = "ENT", referencedColumnName = "ENT", insertable = false, updatable = false),
         @JoinColumn(name = "AFACOD", referencedColumnName = "AFACOD", insertable = false, updatable = false),
         @JoinColumn(name = "ASUCOD", referencedColumnName = "ASUCOD", insertable = false, updatable = false),
         @JoinColumn(name = "ARTCOD", referencedColumnName = "ARTCOD", insertable = false, updatable = false)
     })
     public Art art;
-    public Art getArt() {return art;}
 
     public Integer getENT() {return ENT;}
     public void setENT(Integer ENT) {this.ENT = ENT;}

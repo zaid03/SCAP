@@ -6,6 +6,7 @@ import org.springframework.data.domain.Pageable;
 import org.springframework.data.jpa.repository.EntityGraph;
 import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.data.jpa.repository.Query;
+import org.springframework.data.repository.query.Param;
 import org.springframework.stereotype.Repository;
 
 import com.example.backend.dto.ArticulosPorAlmcenProjection;
@@ -16,8 +17,102 @@ import com.example.backend.sqlserver2.model.MeaId;
 @Repository
 public interface MeaRepository extends JpaRepository<Mea, MeaId> {
     //selecting articulos por almacen and exporting
-    List<ArticulosPorAlmcenProjection> findByENTAndArt_ARTBLO(Integer ent, Integer artblo, Pageable pageable);
-    List<ArticulosPorAlmcenProjection> findAllByENT(Integer ent);
+    @Query(
+        value = """
+            SELECT 
+                afa.AFACOD as Art_Afa_AFACOD,
+                afa.AFADES as Art_Afa_AFADES,
+                asu.ASUCOD as Art_Asu_ASUCOD,
+                asu.ASUDES as Art_Asu_ASUDES,
+                art.ARTCOD as Art_ARTCOD,
+                art.ARTDES as Art_ARTDES,
+                art.ARTREF as Art_ARTREF,
+                art.ARTBLO as Art_ARTBLO,
+                art.ARTUNI as Art_ARTUNI,
+                SUM(mea.MEAUNI) as MEAUNI,
+                SUM(mea.MEASOL) as MEASOL,
+                SUM(mea.MEAREC) as MEAREC,
+                aun.AUNDES as Art_Aun_AUNDES,
+                art.ARTUCO as Art_ARTUCO,
+                art.ARTUEM as Art_ARTUEM,
+                art.ARTPMI as Art_ARTPMI,
+                AVG(mea.MEAPMP) as MEAPMP,
+                MIN(mea.MEAMIN) as MEAMIN,
+                MAX(mea.MEAOPT) as MEAOPT
+            FROM dbo.MEA mea
+            INNER JOIN dbo.ART art ON mea.ENT = art.ENT
+                AND mea.ARTCOD = art.ARTCOD 
+                AND mea.ASUCOD = art.ASUCOD 
+                AND mea.AFACOD = art.AFACOD
+            INNER JOIN dbo.AFA afa ON art.AFACOD = afa.AFACOD 
+                AND art.ENT = afa.ENT
+            INNER JOIN dbo.ASU asu ON art.ASUCOD = asu.ASUCOD 
+                AND art.AFACOD = asu.AFACOD 
+                AND art.ENT = asu.ENT
+            LEFT JOIN dbo.AUN aun ON art.AUNCOD = aun.AUNCOD 
+                AND art.ENT = aun.ENT
+            WHERE mea.ENT = ?1
+                AND (?2 IS NULL OR art.ARTBLO = ?2)
+            GROUP BY
+                afa.AFACOD, afa.AFADES,
+                asu.ASUCOD, asu.ASUDES,
+                art.ARTCOD, art.ARTDES, art.ARTREF, art.ARTBLO, art.ARTUNI,
+                aun.AUNDES, art.ARTUCO, art.ARTUEM, art.ARTPMI
+            """,
+        nativeQuery = true
+    )
+    List<ArticulosPorAlmcenProjection> findByENTAndArt_ARTBLO(
+        @Param("ent") Integer ent,
+        @Param("artblo") Integer artblo,
+        Pageable pageable
+    );
+    @Query(
+        value = """
+            SELECT 
+                afa.AFACOD as Art_Afa_AFACOD,
+                afa.AFADES as Art_Afa_AFADES,
+                asu.ASUCOD as Art_Asu_ASUCOD,
+                asu.ASUDES as Art_Asu_ASUDES,
+                art.ARTCOD as Art_ARTCOD,
+                art.ARTDES as Art_ARTDES,
+                art.ARTREF as Art_ARTREF,
+                art.ARTBLO as Art_ARTBLO,
+                art.ARTUNI as Art_ARTUNI,
+                SUM(mea.MEAUNI) as MEAUNI,
+                SUM(mea.MEASOL) as MEASOL,
+                SUM(mea.MEAREC) as MEAREC,
+                aun.AUNDES as Art_Aun_AUNDES,
+                art.ARTUCO as Art_ARTUCO,
+                art.ARTUEM as Art_ARTUEM,
+                art.ARTPMI as Art_ARTPMI,
+                AVG(mea.MEAPMP) as MEAPMP,
+                MIN(mea.MEAMIN) as MEAMIN,
+                MAX(mea.MEAOPT) as MEAOPT
+            FROM dbo.MEA mea
+            INNER JOIN dbo.ART art ON mea.ENT = art.ENT
+                AND mea.ARTCOD = art.ARTCOD 
+                AND mea.ASUCOD = art.ASUCOD 
+                AND mea.AFACOD = art.AFACOD
+            INNER JOIN dbo.AFA afa ON art.AFACOD = afa.AFACOD 
+                AND art.ENT = afa.ENT
+            INNER JOIN dbo.ASU asu ON art.ASUCOD = asu.ASUCOD 
+                AND art.AFACOD = asu.AFACOD 
+                AND art.ENT = asu.ENT
+            LEFT JOIN dbo.AUN aun ON art.AUNCOD = aun.AUNCOD 
+                AND art.ENT = aun.ENT
+            WHERE mea.ENT = ?1
+                AND (?2 IS NULL OR art.ARTBLO = ?2)
+            GROUP BY
+                afa.AFACOD, afa.AFADES,
+                asu.ASUCOD, asu.ASUDES,
+                art.ARTCOD, art.ARTDES, art.ARTREF, art.ARTBLO, art.ARTUNI,
+                aun.AUNDES, art.ARTUCO, art.ARTUEM, art.ARTPMI
+            """,
+        nativeQuery = true
+    )
+    List<ArticulosPorAlmcenProjection> findAllByENT(
+        @Param("ent") Integer ent
+    );
 
     //getting pagination number
     Integer countByENT(Integer ent);
@@ -25,57 +120,65 @@ public interface MeaRepository extends JpaRepository<Mea, MeaId> {
     //search query for articulos por almacen
     @Query(value = """
         SELECT 
-            afa.AFACOD as Art_Afa_AFACOD,
-            afa.AFADES as Art_Afa_AFADES,
-            asu.ASUCOD as Art_Asu_ASUCOD,
-            asu.ASUDES as Art_Asu_ASUDES,
-            art.ARTCOD as Art_ARTCOD,
-            art.ARTDES as Art_ARTDES,
-            art.ARTREF as Art_ARTREF,
-            art.ARTBLO as Art_ARTBLO,
-            art.ARTUNI as Art_ARTUNI,
-            mea.MEAUNI as MEAUNI,
-            mea.MEASOL as MEASOL,
-            mea.MEAREC as MEAREC,
-            aun.AUNDES as Art_Aun_AUNDES,
-            art.ARTUCO as Art_ARTUCO,
-            art.ARTUEM as Art_ARTUEM,
-            art.ARTPMI as Art_ARTPMI,
-            mea.MEAPMP as MEAPMP,
-            mea.MEAMIN as MEAMIN,
-            mea.MEAOPT as MEAOPT
-        FROM dbo.MEA mea
-        INNER JOIN dbo.ART art ON mea.ARTCOD = art.ARTCOD 
-            AND mea.ASUCOD = art.ASUCOD 
-            AND mea.AFACOD = art.AFACOD
-        INNER JOIN dbo.AFA afa ON art.AFACOD = afa.AFACOD 
-            AND art.ENT = afa.ENT
-        INNER JOIN dbo.ASU asu ON art.ASUCOD = asu.ASUCOD 
-            AND art.AFACOD = asu.AFACOD 
-            AND art.ENT = asu.ENT
-        LEFT JOIN dbo.AUN aun ON art.AUNCOD = aun.AUNCOD 
-            AND art.ENT = aun.ENT
-        WHERE mea.ENT = ?1
-            AND (?2 IS NULL OR (
-                art.ARTCOD = ?2
-                OR art.ARTDES LIKE CONCAT('%', ?2, '%')
-                OR art.ARTREF = ?2
-            ))
-            AND (?3 IS NULL OR afa.AFACOD = ?3)
-            AND (
-                ?4 = 'Todos'
-                OR (?4 = 'No bloqueados' AND art.ARTBLO <> 0)
-                OR (?4 = 'Bloqueados' AND art.ARTBLO = 0)
-            )
-            AND (?5 IS NULL OR EXISTS (
-                SELECT NULL FROM dbo.MEA ST1
-                INNER JOIN dbo.MAG ST2 ON ST2.ENT = ST1.ENT AND ST2.MAGCOD = ST1.MAGCOD
-                WHERE art.ENT = ST1.ENT
-                  AND art.AFACOD = ST1.AFACOD
-                  AND art.ASUCOD = ST1.ASUCOD
-                  AND art.ARTCOD = ST1.ARTCOD
-                  AND ST2.DEPCOD = ?5
-            ))
+        afa.AFACOD as Art_Afa_AFACOD,
+        afa.AFADES as Art_Afa_AFADES,
+        asu.ASUCOD as Art_Asu_ASUCOD,
+        asu.ASUDES as Art_Asu_ASUDES,
+        art.ARTCOD as Art_ARTCOD,
+        art.ARTDES as Art_ARTDES,
+        art.ARTREF as Art_ARTREF,
+        art.ARTBLO as Art_ARTBLO,
+        art.ARTUNI as Art_ARTUNI,
+        SUM(mea.MEAUNI) as MEAUNI,
+        SUM(mea.MEASOL) as MEASOL,
+        SUM(mea.MEAREC) as MEAREC,
+        aun.AUNDES as Art_Aun_AUNDES,
+        art.ARTUCO as Art_ARTUCO,
+        art.ARTUEM as Art_ARTUEM,
+        art.ARTPMI as Art_ARTPMI,
+        AVG(mea.MEAPMP) as MEAPMP,
+        MIN(mea.MEAMIN) as MEAMIN,
+        MAX(mea.MEAOPT) as MEAOPT
+    FROM dbo.MEA mea
+    INNER JOIN dbo.ART art ON mea.ENT = art.ENT
+        AND mea.ARTCOD = art.ARTCOD 
+        AND mea.ASUCOD = art.ASUCOD 
+        AND mea.AFACOD = art.AFACOD
+    INNER JOIN dbo.AFA afa ON art.AFACOD = afa.AFACOD 
+        AND art.ENT = afa.ENT
+    INNER JOIN dbo.ASU asu ON art.ASUCOD = asu.ASUCOD 
+        AND art.AFACOD = asu.AFACOD 
+        AND art.ENT = asu.ENT
+    LEFT JOIN dbo.AUN aun ON art.AUNCOD = aun.AUNCOD 
+        AND art.ENT = aun.ENT
+    WHERE mea.ENT = ?1
+        AND (?2 IS NULL OR (
+            art.ARTCOD = ?2
+            OR art.ARTDES LIKE CONCAT('%', ?2, '%')
+            OR art.ARTREF = ?2
+        ))
+        AND (?3 IS NULL OR afa.AFACOD = ?3)
+        AND (
+            ?4 = 'Todos'
+            OR (?4 = 'No bloqueados' AND art.ARTBLO = 0)
+            OR (?4 = 'Bloqueados' AND art.ARTBLO <> 0)
+        )
+        AND (?5 IS NULL OR EXISTS (
+            SELECT 1
+            FROM dbo.MEA ST1
+            INNER JOIN dbo.MAG ST2 ON ST2.ENT = ST1.ENT AND ST2.MAGCOD = ST1.MAGCOD
+            WHERE ST1.ENT = mea.ENT
+            AND ST1.MAGCOD = mea.MAGCOD
+            AND ST1.AFACOD = mea.AFACOD
+            AND ST1.ASUCOD = mea.ASUCOD
+            AND ST1.ARTCOD = mea.ARTCOD
+            AND ST2.DEPCOD = ?5
+        ))
+    GROUP BY
+        afa.AFACOD, afa.AFADES,
+        asu.ASUCOD, asu.ASUDES,
+        art.ARTCOD, art.ARTDES, art.ARTREF, art.ARTBLO, art.ARTUNI,
+        aun.AUNDES, art.ARTUCO, art.ARTUEM, art.ARTPMI
         """, 
         nativeQuery = true)
     List<ArticulosPorAlmcenProjection> searchArticulos(
