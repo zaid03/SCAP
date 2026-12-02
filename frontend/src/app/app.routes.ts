@@ -39,6 +39,7 @@ import { ContratosComponent } from './contratos/contratos.component';
 import { MonitorContabilizacionComponent } from './monitor-contabilizacion/monitor-contabilizacion.component';
 import { ConsultaAlbaranesComponent } from './consulta-albaranes/consulta-albaranes.component';
 import { GestionAlbaranesComponent } from './gestion-albaranes/gestion-albaranes.component';
+import { SubfamiliaComponent } from './subfamilia/subfamilia.component';
 
 export const routes: Routes = [
     { path: 'login', component: LoginComponent },
@@ -65,7 +66,6 @@ export const routes: Routes = [
     { path: 'CHistoriaADCon', component: ConsultaHistoricaAdContratosComponent},
     { path: 'facturas', component: FacturasComponent},
     { path: 'credito-Cge', component: CreditoComponent},
-    { path: 'familia', component: FamiliaComponent},
     { path: 'centroGestor', component: CgeComponent},
     { path: 'servicios', component: ServiciosComponent},
     { path: 'entrega', component: EntregaComponent},
@@ -81,6 +81,7 @@ export const routes: Routes = [
     { path: 'contabilizacion', component: MonitorContabilizacionComponent},
     { path: 'CAlbaranes', component: ConsultaAlbaranesComponent},
     { path: 'Albaranes', component: GestionAlbaranesComponent},
+    { path: 'subfamilia', component: SubfamiliaComponent},
     { path: '', redirectTo: '/login', pathMatch: 'full' },
 ];
 

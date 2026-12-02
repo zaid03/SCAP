@@ -217,6 +217,9 @@ export class DashboardComponent implements OnInit {
       case 'CExictenciasAlmacen':
         this.router.navigate(['/CExictenciasAlmacen']);
         break;
+      case 'subfamilia':
+        this.router.navigate(['/subfamilia']);
+        break;
       default:
         break;
     }
