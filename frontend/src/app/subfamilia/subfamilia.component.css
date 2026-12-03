@@ -2,11 +2,21 @@
 .title-area { width: 18%; justify-content: flex-end;}
 .search-container {gap: 10px; }
 /* search */
+.subfamilia-container {display: flex; flex-direction: column; gap: 10px;}
+.subTable0,
+.subTable1 {width: 80%; table-layout: fixed;}
+.wrapper {display: flex; height: 100%; align-items: center; width: 100%;}
+.fix {height: 25px;}
+.widthy {width: 12%;}
+.widthyy {width: 15%;}
+.select-width {width: 33%;}
+.averageText {max-width: 180px !important;}
+.tallText {max-width: 550px; width: 88%;}
 /* all tables */
-/* .fT thead th:first-child, */
-/* .sft thead th:first-child { width: 15%; } */
-/* .sft thead th:nth-child(3), */
-/* .sft thead th:nth-child(4), */
-/* .sft thead th:nth-child(5) { width: 12%; } */
-/* .sft tbody td:last-child {text-align: center;} */
-/* all tables */
+@media (min-width: 1700px) {
+    .widthy {width: 8%;}
+    .subTable1 {width: 60%;}
+    .widthyy {width: 10%;}
+    .tallText {max-width: 100%; width: 54% !important;}
+    .select-width {width: 30%;}
+}

@@ -77,7 +77,7 @@
                 </thead>
                 <tbody>
                     <tr *ngFor="let p of subfamilias">
-                        <td style="cursor: pointer;">{{ p.afacod }}</td>
+                        <td style="cursor: pointer;" (click)="showDetails(p)">{{ p.afacod }}</td>
                         <td>{{ p.asucod }}</td>
                         <td>{{ p.asudes }}</td>
                         <td>{{ p.asueco }}</td>
@@ -99,6 +99,130 @@
                 />
                 <span>de {{ totalPages }}</span>
                 <button (click)="nextPage()" [disabled]="page + 1 >= totalPages">Siguiente</button>
+            </div>
+            <div class="modal-backdrop" *ngIf="selectedSubfamilias"></div>
+            <div class="display">
+                <div class="modal" *ngIf="selectedSubfamilias">
+                    <div class="btns">
+                        <div class="title-detail">
+                            <h3>Detalles de Subfamilia</h3>
+                        </div>
+                        <button 
+                            class="red-btn"
+                            [disabled]="isUpdate" 
+	                        [ngClass]="{ 'disabled-btn': isUpdate }"  
+                            (click)="closeDetails()"
+                        >✖</button>
+                    </div> 
+                    <h1 class="errorBtn" *ngIf="subfamiliaDetailsError">{{ subfamiliaDetailsError }}</h1>
+                    <h1 class="successBtn" *ngIf="subfamiliaDetailsSuccess">{{ subfamiliaDetailsSuccess }}</h1> 
+                    <div *ngIf="isUpdating" class="loading-message">
+                        <div class="spinner"></div>
+                        <span>actualizando</span>
+                    </div> 
+                    <div class="subfamilia-container">
+                        <table class="subTable0">
+                            <colgroup>
+                                <col class="widthy">
+                                <col class="widthy">
+                                <col class="widthy">
+                                <col>
+                            </colgroup>
+                            <tr>
+                                <td>
+                                    <h1 class="p-style">Familia</h1>
+                                </td>
+                                <td>
+                                    <h1 class="h1-style">{{selectedSubfamilias.afacod}}</h1>
+                                </td>
+                                <td>
+                                    <h1 class="p-style">Descripción</h1></td>
+                                <td>
+                                    <div class="wrapper">
+                                        <textarea
+                                            class="textArea-style tallText"
+                                            [(ngModel)]="tempFamilia.asudes"
+                                            [disabled]="!isUpdate"
+                                            (input)="allowToUpdate = true"
+                                            #description
+                                        >
+                                        </textarea>
+                                    </div>
+                                </td>
+                            </tr>
+                        </table>
+                        <table class="subTable1">
+                            <colgroup>
+                                <col class="widthy">
+                                <col class="widthy">
+                                <col class="widthy">
+                                <col class="widthyy">
+                                <col class="widthyy">
+                                <col class="select-width">
+                            </colgroup>
+                            <tr>
+                                <td>
+                                    <h1 class="p-style">Subfamilia</h1>
+                                </td>
+                                <td>
+                                    <h1 class="h1-style">{{selectedSubfamilias.asucod}}</h1>
+                                </td>
+                                <td>
+                                    <h1 class="p-style">Económica</h1>
+                                </td>
+                                <td>
+                                    <div class="wrapper">
+                                        <textarea
+                                            class="textArea-style averageText"
+                                            [(ngModel)]="tempFamilia.asueco"
+                                            [disabled]="!isUpdate"
+                                            (input)="allowToUpdate = true"
+                                            #economica
+                                        >
+                                        </textarea>
+                                    </div>
+                                </td>
+                                <td>
+                                    <p class="p-style">Tipo de almacenaje</p>
+                                </td>
+                                <td>
+                                    <div class="wrapper">
+                                        <select
+                                            class="select-style fix"
+                                            [(ngModel)]="selecetedAlmacenaje"
+                                            [disabled]="!isUpdate"
+                                            (input)="allowToUpdate = true"
+                                        >
+                                            <option 
+                                                *ngFor="let a of almacenajes"
+                                                [ngValue]="a.mtacod"
+                                            >{{a.mtades}}</option>
+                                        </select>
+                                    </div>
+                                </td>
+                            </tr>
+                        </table>
+                    </div>
+                    <div class="btns">
+                        <button 
+                            class="red-btn" 
+                            *ngIf="isUpdate" 
+                            (click)="cancelar()"
+                        >Cancelar</button>
+                        <button 
+                            class="purple-btn"
+                            [disabled]="isUpdate" 
+                            *ngIf="!isUpdate" 
+                            (click)="modificar()"
+                        >Modificar</button>
+                        <button 
+                            class="purple-btn" 
+                            [disabled]="!isUpdate" 
+	                        *ngIf="isUpdate" 
+                            (click)="isUpdateAllowed(description.value, economica.value)"
+                        >Guardar</button>
+                    </div>
+                </div>
             </div>
         </div>
     </div>

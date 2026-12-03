@@ -83,7 +83,7 @@
                 <span>de {{ totalPages }}</span>
                 <button (click)="nextPage()" [disabled]="page + 1 >= totalPages">Siguiente</button>
             </div>
-            <div class="modal-backdrop" *ngIf="selectedFamilias" (click)="closeDetailsSure()"></div>
+            <div class="modal-backdrop" *ngIf="selectedFamilias"></div>
             <div class="display" >
                 <div class="modal fix" *ngIf="selectedFamilias">
                     <div class="btns">

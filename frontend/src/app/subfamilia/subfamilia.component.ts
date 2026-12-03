@@ -55,6 +55,7 @@ export class SubfamiliaComponent {
     }
     this.fetchSubFamilias();
     this.fetchItemsAmount();
+    this.fetchAlmacenajes();
   }
 
   //main table functions
@@ -365,12 +366,77 @@ export class SubfamiliaComponent {
     );
   }
 
+  //details grid
+  selectedSubfamilias: any = null;
+  showDetails(subfamilia: any) {
+    this.limpiarMessages();
+    this.selectedSubfamilias = subfamilia;
+    this.tempFamilia = subfamilia;
+    this.selecetedAlmacenaje = subfamilia.mtacod ?? null;
+  }
+
+  closeDetails() {
+    this.limpiarMessages();
+    this.selectedSubfamilias = null;
+    this.tempFamilia = [];
+  }
+
+  closeDetailsSure() {if (this.isUpdate) {return;} 
+    else {this.closeDetails();}
+  }
+
+  almacenajes: any = [];
+  selecetedAlmacenaje: number | null = null;
+  fetchAlmacenajes() {
+    this.http.get(`${environment.backendUrl}/api/mta/all-mta/${this.entcod}`).subscribe({
+      next: (res) => {
+        this.almacenajes = res;
+      },
+      error: (err) => {
+        console.warn(err.error.error ?? err.error);
+      }
+    })
+  }
+
+  subfamiliaDetailsError: string = '';
+  subfamiliaDetailsSuccess: string = '';
+  tempFamilia: any = {};
+  isUpdate: boolean = false;
+  backupData: any = [];
+  modificar() {
+    this.isUpdate = true;
+    this.backupData = this.selectedSubfamilias ? { ...this.selectedSubfamilias } : {};
+  }
+
+  cancelar() {
+    this.isUpdate = false;
+    this.tempFamilia = { ...this.backupData };
+  }
+
+  updateSuccess() {
+    this.isUpdate = false;
+    this.allowToUpdate = false;
+  }
+
+  allowToUpdate: boolean = false;
+  isUpdateAllowed(description: string, economica: string) {
+    if (this.allowToUpdate) {
+      // this.updateFamilia(afacod, afades);
+    } else {
+      return;
+    }
+  }
+
+  isUpdating: boolean = false;
+
 
 
   //misc
   limpiarMessages() {
     this.subfamiliaSuccess = '';
     this.subfamiliaError = '';
+    this.subfamiliaDetailsError = '';
+    this.subfamiliaDetailsSuccess = '';
   }
 
 }
