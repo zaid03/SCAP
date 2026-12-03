@@ -176,7 +176,7 @@
                                             class="textArea-style averageText"
                                             [(ngModel)]="tempFamilia.asueco"
                                             [disabled]="!isUpdate"
-                                            (input)="allowToUpdate = true"
+                                            (input)="allowToUpdate = true; numberOnly($event)"
                                             #economica
                                         >
                                         </textarea>

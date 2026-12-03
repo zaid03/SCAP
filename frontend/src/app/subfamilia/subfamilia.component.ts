@@ -421,15 +421,48 @@ export class SubfamiliaComponent {
   allowToUpdate: boolean = false;
   isUpdateAllowed(description: string, economica: string) {
     if (this.allowToUpdate) {
-      // this.updateFamilia(afacod, afades);
+      this.updateSubfamilia(description, economica);
     } else {
       return;
     }
   }
 
   isUpdating: boolean = false;
+  updateSubfamilia(description: string, economica: string) {
+    const afacod = this.selectedSubfamilias.afacod;
+    const asucod = this.selectedSubfamilias.asucod;
+    const asudes = description;
+    const asueco = economica;
+    
+    if (!afacod || !asucod || !asudes || !asueco || !this.selecetedAlmacenaje) {
+      this.subfamiliaDetailsError = 'Faltan datos requiridos';
+      return;
+    }
 
+    const payload = {
+      'ASUDES': asudes,
+      'ASUECO': asueco,
+      'MTACOD': this.selecetedAlmacenaje
+    }
 
+    this.isUpdating = true;
+    this.http.patch(`${environment.backendUrl}/api/asu/update-subfamilia/${this.entcod}/${afacod}/${asucod}`, payload).subscribe({
+      next: (res) => {
+        this.isUpdating = false;
+        this.subfamiliaDetailsSuccess = 'Subfamilia actualizada exitosamente'
+        this.updateSuccess();
+      },
+      error: (err) => {
+        this.isUpdating = false;
+        this.subfamiliaDetailsError = err.error.error ?? err.error;
+      }
+    })
+  }
+
+  numberOnly(event: Event) {
+    const input = event.target as HTMLInputElement;
+    input.value = input.value.replace(/\D/g, '');
+  }
 
   //misc
   limpiarMessages() {
