@@ -14,9 +14,11 @@ import org.springframework.data.domain.Page;
 import org.springframework.transaction.annotation.Transactional;
 
 import com.example.backend.dto.magcodOnly;
+import com.example.backend.dto.AsuSubfamiliaProjection;
 import com.example.backend.sqlserver2.model.Asu;
 import com.example.backend.sqlserver2.model.AsuId;
 import com.example.backend.dto.ArticuloSubfamilia;
+import com.example.backend.dto.AsuSubfamiliaDto;
 
 @Repository
 public interface AsuRepository extends JpaRepository<Asu, AsuId>, JpaSpecificationExecutor<Asu> {
@@ -35,6 +37,7 @@ public interface AsuRepository extends JpaRepository<Asu, AsuId>, JpaSpecificati
 
     //fetching subfamilias and search them and needed to add an articulo for consulta general
     List<Asu> findByENTAndAFACOD(int ent, String afacod);
+    List<AsuSubfamiliaProjection> findProjectedByENTAndAFACOD(int ent, String afacod);
     List<Asu> findByENTAndASUCOD(int ent, String asucod);
 
     //method to fetch articulos to add to proveedor and to find Asu records by ENT and ASUCOD like

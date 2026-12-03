@@ -17,6 +17,7 @@ import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.RestController;
 
+import com.example.backend.dto.AsuSubfamiliaDto;
 import com.example.backend.dto.subfamiliaConsultaDto;
 import com.example.backend.service.subfamiliaConsultaSearch;
 import com.example.backend.sqlserver2.model.Asu;
@@ -106,10 +107,20 @@ public class AsuController {
         @PathVariable String afacod
     ) {
         try {
-            List<Asu> subfamilias = asuRepository.findByENTAndAFACOD(ent, afacod);
+            List<AsuSubfamiliaDto> subfamilias = asuRepository
+                .findProjectedByENTAndAFACOD(ent, afacod)
+                .stream()
+                .map(row -> new AsuSubfamiliaDto(
+                    row.getENT(),
+                    row.getAFACOD(),
+                    row.getASUCOD(),
+                    row.getASUDES(),
+                    row.getASUECO(),
+                    row.getMTACOD()
+                ))
+                .toList();
             if(subfamilias.isEmpty()) {
-                return ResponseEntity.status(HttpStatus.NOT_FOUND)
-                    .body(SIN_RESULTADO);
+                return ResponseEntity.status(HttpStatus.NOT_FOUND).body(SIN_RESULTADO);
             }
 
             return ResponseEntity.ok(subfamilias);
