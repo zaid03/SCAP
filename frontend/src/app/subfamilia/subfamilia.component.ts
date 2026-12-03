@@ -54,93 +54,116 @@ export class SubfamiliaComponent {
       return;
     }
     this.fetchSubFamilias();
+    this.fetchItemsAmount();
   }
 
   //main table functions
   subfamiliaSuccess: string = '';
   subfamiliaError: string = '';
   isLoading: boolean = false;
+  totalPages: number = 0;
+  searchTerm: string = '';
+  isSearching: boolean = false;
   fetchSubFamilias() {
 
-    // this.isLoading = true;
-  }
-  get paginatedSubFamilias(): any[] {
-    if (!this.subfamilias || this.subfamilias.length === 0) return [];
-    const start = this.page * this.pageSize;
-    return this.subfamilias.slice(start, start + this.pageSize);
-  }
-  get totalPages(): number {return Math.max(1, Math.ceil((this.subfamilias?.length ?? 0) / this.pageSize));}
-  prevPage(): void {if (this.page > 0) this.page--;}
-  nextPage(): void {if (this.page < this.totalPages - 1) this.page++;}
-  goToPage(event: any): void {
-    const inputPage = Number(event.target.value);
-    if (inputPage >= 1 && inputPage <= this.totalPages) {this.page = inputPage - 1;}
-  }
+    let params = `ent=${this.entcod}&page=${this.page}`;
 
-  private defaultFamilias: any[] = [];
-  sortField: 'afacod' | 'asucod' | 'asudes' | 'asueco' | 'mtades' | null = null;
-  sortDirection: 'asc' | 'desc' = 'asc';
-  toggleSort(field: 'afacod' | 'asucod' | 'asudes' | 'asueco' | 'mtades'): void {
-    if (this.sortField !== field) {
-      this.sortField = field;
-      this.sortDirection = 'asc';
-      this.defaultFamilias = [...this.subfamilias];
-    } else if (this.sortDirection === 'asc') {
-      this.sortDirection = 'desc';
-    } else {
-      this.sortField = null;
-      this.sortDirection = 'asc';
-      this.subfamilias = [...this.defaultFamilias];
-      this.page = 0;
-      return;
+    if (this.isSearching) {
+      if (this.searchTerm) params += `&searchTerm=${encodeURIComponent(this.searchTerm)}`;
     }
 
-    this.applySort();
-  }
-
-  private applySort(): void {
-    if (!this.sortField) {
-      return;
+    if (this.sortColumn) {
+      params += `&sort=${encodeURIComponent(this.sortColumn)}`;
+      params += `&direction=${this.sortDirection}`;
     }
+    let url = `${environment.backendUrl}/api/asu/consulta-subfamilias?${params}`;
 
-    const base = [...this.defaultFamilias];
-    const sorted = base.sort((a, b) => {
-      let aVal = a[this.sortField!];
-      let bVal = b[this.sortField!];
-
-      if (this.sortField === 'afacod') {
-        const aNum = Number(aVal);
-        const bNum = Number(bVal);
-        const bothNumeric = !isNaN(aNum) && !isNaN(bNum);
-
-        if (bothNumeric) {
-          return this.sortDirection === 'asc' ? aNum - bNum : bNum - aNum;
-        } else {
-          aVal = (aVal ?? '').toString().toUpperCase();
-          bVal = (bVal ?? '').toString().toUpperCase();
-          return this.sortDirection === 'asc'
-            ? aVal.localeCompare(bVal)
-            : bVal.localeCompare(aVal);
-        }
+    this.isLoading = true;
+    this.http.get<any>(url).subscribe({
+      next: (res) => {
+        this.isLoading = false;
+        this.subfamilias = res; 
+      },
+      error: (err) => {
+        this.subfamilias = []; 
+        this.isLoading = false;
+        this.subfamiliaError = err.error.error ?? err.error;
       }
+    })
+  }
 
-      // if (this.sortField === 'afades') {
-      //   aVal = (aVal ?? '').toString().toUpperCase();
-      //   bVal = (bVal ?? '').toString().toUpperCase();
-      //   return this.sortDirection === 'asc'
-      //     ? aVal.localeCompare(bVal)
-      //     : bVal.localeCompare(aVal);
-      // }
+  search() {
+    const hasFilters = this.searchTerm.trim() !== '';
 
-      aVal = (aVal ?? '').toString().toUpperCase();
-      bVal = (bVal ?? '').toString().toUpperCase();
-      return this.sortDirection === 'asc'
-        ? aVal.localeCompare(bVal)
-        : bVal.localeCompare(aVal);
-    });
-
-    this.subfamilias = sorted;
+    this.isSearching = hasFilters;
     this.page = 0;
+    this.sortColumn = '';
+    this.fetchSubFamilias();
+    this.fetchItemsAmount();
+  }
+
+  limpiarSearch() {
+    this.limpiarMessages();
+    this.isSearching = false;
+    this.page = 0;
+    this.sortColumn = '';
+    this.sortDirection = 'asc';
+    this.searchTerm = '';
+    this.fetchSubFamilias()
+  }
+  fetchItemsAmount() {
+    let params = `ent=${this.entcod}`;
+    if (this.searchTerm) params += `&searchTerm=${encodeURIComponent(this.searchTerm)}`;
+    this.http.get<any>(`${environment.backendUrl}/api/asu/count-subfamilias?${params}`).subscribe({
+      next: (res) => {
+        this.totalRowCount = Number(res);
+        this.totalPages = Math.ceil(res / 20);
+      },
+      error: (err) => {
+        console.warn(err.error.error || err.error);
+      }
+    })
+  }
+  prevPage(): void {
+    if (this.page > 0) {
+      this.page--;
+      this.fetchSubFamilias();
+    } 
+  }
+  nextPage(): void {
+    if (this.page < this.totalPages - 1) {
+      this.page++;
+      this.fetchSubFamilias();
+    }
+  }
+  goToPage(event: any): void {
+    const requestedPage = Number(event.target.value) - 1;
+
+    if (
+      requestedPage >= 0 &&
+      requestedPage < this.totalPages
+    ) {
+      this.page = requestedPage;
+      this.fetchSubFamilias();
+    }
+  }
+
+  sortField: 'afacod' | 'asucod' | 'asudes' | 'asueco' | 'mtades' | null = null;
+  sortColumn: string = '';
+  sortDirection: 'asc' | 'desc' = 'asc';
+  toggleSort(column: string): void {
+    this.sortColumn =
+      this.sortColumn === column
+        ? this.sortColumn
+        : column;
+
+    this.sortDirection =
+      this.sortColumn === column
+        ? (this.sortDirection === 'asc' ? 'desc' : 'asc')
+        : 'asc';
+
+    this.page = 0;
+    this.fetchSubFamilias();
   }
   
   private startX: number = 0;
@@ -172,6 +195,9 @@ export class SubfamiliaComponent {
     this.resizingColIndex = null;
   };
 
+  
+  
+  totalRowCount: number = 0;
   //misc
   limpiarMessages() {
     this.subfamiliaSuccess = '';

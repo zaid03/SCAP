@@ -19,12 +19,12 @@
                             class="search-bar"
                             placeholder="Buscar familias" 
                             name="search"
-                            
+                            [(ngModel)]="searchTerm"
                         >
                     </div>
                     <div class="btns">
-                        <button class="purple-btn" >Buscar</button>
-                        <button class="purple-btn" >Limpiar</button>
+                        <button class="purple-btn" (click)="search()">Buscar</button>
+                        <button class="purple-btn" (click)="limpiarSearch()">Limpiar</button>
                     </div>
                 </div>
             </div>
@@ -76,12 +76,12 @@
                     </tr>
                 </thead>
                 <tbody>
-                    <tr *ngFor="let p of paginatedSubFamilias">
+                    <tr *ngFor="let p of subfamilias">
                         <td style="cursor: pointer;">{{ p.afacod }}</td>
-                        <td>{{ p.afades }}</td>
-                        <td>{{ p.afades }}</td>
-                        <td>{{ p.afades }}</td>
-                        <td>{{ p.afades }}</td>
+                        <td>{{ p.asucod }}</td>
+                        <td>{{ p.asudes }}</td>
+                        <td>{{ p.asueco }}</td>
+                        <td>{{ p.mta?.mtades }}</td>
                     </tr>
                 </tbody>
             </table>
