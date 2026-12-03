@@ -379,6 +379,12 @@ export class GestionAlbaranesComponent {
 
   totalRowCount: number = 0;
   async downloadPdf(): Promise<void> {
+    this.limpiarMEssages();
+
+    if (!this.totalRowCount) {
+      this.albaranesError = 'No hay datos para exportar.';
+      return;
+    }
 
     const doc = new jsPDF({
       orientation: 'landscape',
@@ -390,7 +396,7 @@ export class GestionAlbaranesComponent {
       { header: 'Albarán', dataKey: 'albnum' },
       { header: 'Proveedor', dataKey: 'tercod' },
       { header: 'Nombre', dataKey: 'ternom' },
-      { header: 'NIF', datakey: 'ternif'},
+      { header: 'NIF', dataKey: 'ternif'},
       { header: 'Ref. Proveedor', dataKey: 'albref' },
       { header: 'Fecha Alb.', dataKey: 'albdat' },
       { header: 'Importe', dataKey: 'albbim' },
@@ -407,7 +413,10 @@ export class GestionAlbaranesComponent {
     for (let page = 0; page < totalExportPages; page++) {
       const rows = await this.fetchExportPage(page, exportPageSize);
 
-      if (!rows.length) continue;
+      if (!rows.length) {
+        this.albaranesError = 'No hay datos para exportar.';
+        return;
+      }
 
       autoTable(doc, {
         startY: page === 0 ? 20 : undefined,

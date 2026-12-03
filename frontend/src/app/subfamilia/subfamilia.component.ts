@@ -195,9 +195,178 @@ export class SubfamiliaComponent {
     this.resizingColIndex = null;
   };
 
-  
-  
+  private buildPdfRows(rows: any[]): any[] {
+    return rows.map(row => ({
+      afacod: row.afacod ?? '',
+      asucod: row.asucod ?? '',
+      asudes: row.asudes ?? '',
+      asueco: row.asueco ?? '',
+      mtades: row.mta?.mtades ?? ''
+    }));
+  }
+
+  fetchExportPage(page: number, pageSize: number): Promise<any[]> {
+    let params =
+      `ent=${this.entcod}&page=${page}&size=${pageSize}`;
+
+    if (this.isSearching) {
+      if (this.searchTerm) params += `&searchTerm=${encodeURIComponent(this.searchTerm)}`;
+    }
+
+    if (this.sortColumn) {
+      params += `&sort=${encodeURIComponent(this.sortColumn)}`;
+      params += `&direction=${this.sortDirection}`;
+    }
+
+    return new Promise((resolve, reject) => {
+      this.http.get<any[]>(
+        `${environment.backendUrl}/api/asu/consulta-subfamilias?${params}`
+      ).subscribe({
+        next: resolve,
+        error: reject
+      });
+    });
+  }
+
   totalRowCount: number = 0;
+  async downloadPdf(): Promise<void> {
+    this.limpiarMessages();
+    if (!this.totalRowCount) {
+      this.subfamiliaError = 'No hay datos para exportar.';
+      return;
+    }
+    const doc = new jsPDF({
+      orientation: 'landscape',
+      unit: 'mm',
+      format: 'a4'
+    });
+
+    const columns = [
+      { header: 'Familia', dataKey: 'afacod' },
+      { header: 'Subfamilia', dataKey: 'asucod' },
+      { header: 'Descripción', dataKey: 'asudes' },
+      { header: 'Económica', dataKey: 'asueco'},
+      { header: 'Tipo de almacenaje', dataKey: 'mtades' }
+    ];
+
+    const exportPageSize = 2000;
+    const totalExportPages = Math.ceil(this.totalRowCount / exportPageSize);
+
+    for (let page = 0; page < totalExportPages; page++) {
+      const rows = await this.fetchExportPage(page, exportPageSize);
+
+      if (!rows.length) continue;
+
+      const tableWidth = 270;
+      const sideMargin = (doc.internal.pageSize.getWidth() - tableWidth) / 2;
+
+      autoTable(doc, {
+        startY: page === 0 ? 20 : undefined,
+        columns,
+        body: this.buildPdfRows(rows)
+          .map(row =>
+            columns.map(column =>
+              row[column.dataKey as keyof typeof row] ?? ''
+            )
+          ),
+        styles: { font: 'helvetica', fontSize: 12 },
+        tableWidth,
+        margin: { left: sideMargin, right: sideMargin },
+        headStyles: {
+          fillColor: [240, 240, 240],
+          textColor: [33, 53, 71],
+          fontStyle: 'bold',
+          halign: 'center'
+        },
+        showHead: 'everyPage',
+        didDrawPage: () => {
+          doc.setFontSize(10);
+        }
+      });
+    }
+
+    doc.save('subfamilias.pdf');
+  }
+
+  async downloadExcel(): Promise<void> {
+    this.limpiarMessages();
+
+    if (!this.totalRowCount) {
+      this.subfamiliaError = 'No hay datos para exportar.';
+      return;
+    }
+
+    const exportPageSize = 2000;
+    const totalExportPages = Math.ceil(
+      this.totalRowCount / exportPageSize
+    );
+
+    const headers = [
+      'Familia',
+      'Subfamilia',
+      'Descripción',
+      'Económica',
+      'Tipo de almacenaje'
+    ];
+
+    const exportRows: any[][] = [];
+
+    for (let page = 0; page < totalExportPages; page++) {
+      const rows = await this.fetchExportPage(page, exportPageSize);
+
+      for (const row of rows) {
+        exportRows.push([
+          row.afacod ?? '',
+          row.asucod ?? '',
+          row.asudes ?? '',
+          row.asueco ?? '',
+          row.mta.mtades ?? ''
+        ]);
+      }
+    }
+
+    if (!exportRows.length) {
+      this.subfamiliaError = 'No hay datos para exportar.';
+      return;
+    }
+
+    const worksheet = XLSX.utils.aoa_to_sheet([
+      ['Listado de subfamilias'],
+      headers,
+      ...exportRows
+    ]);
+
+    worksheet['!merges'] = [
+      { s: { r: 0, c: 0 }, e: { r: 0, c: 3 } }
+    ];
+
+    worksheet['!cols'] = [
+      { wch: 15 },
+      { wch: 15 },
+      { wch: 45 },
+      { wch: 15 },
+      { wch: 18 }
+    ];
+
+    const workbook = XLSX.utils.book_new();
+    XLSX.utils.book_append_sheet(workbook, worksheet, 'Albaranes');
+
+    const buffer = XLSX.write(workbook, {
+      bookType: 'xlsx',
+      type: 'array',
+      cellStyles: true
+    });
+
+    saveAs(
+      new Blob([buffer], {
+        type: 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet'
+      }),
+      'subfamilias.xlsx'
+    );
+  }
+
+
+
   //misc
   limpiarMessages() {
     this.subfamiliaSuccess = '';
