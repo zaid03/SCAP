@@ -1,14 +1,18 @@
 package com.example.backend.sqlserver2.model;
 
+import com.fasterxml.jackson.annotation.JsonIgnore;
+
 import jakarta.persistence.Column;
 import jakarta.persistence.Entity;
 import jakarta.persistence.FetchType;
 import jakarta.persistence.Id;
-import jakarta.persistence.Table;
 import jakarta.persistence.IdClass;
 import jakarta.persistence.JoinColumn;
 import jakarta.persistence.JoinColumns;
 import jakarta.persistence.ManyToOne;
+import jakarta.persistence.Table;
+
+import com.fasterxml.jackson.annotation.JsonIgnore;
 
 @Entity
 @IdClass(AsuId.class)
@@ -34,14 +38,22 @@ public class Asu {
 
     private Integer MTACOD;
 
-    @ManyToOne(fetch = FetchType.EAGER)
+    @ManyToOne(fetch = FetchType.LAZY)
     @JoinColumns({
         @JoinColumn(name = "ENT", referencedColumnName = "ENT", insertable = false, updatable = false),
         @JoinColumn(name = "ASUECO", referencedColumnName = "CONLOT", insertable = false, updatable = false)
     })
     private Conn conn;
-
+    @JsonIgnore
     public Conn getConn() { return conn; }
+
+    @ManyToOne(fetch = FetchType.LAZY)
+    @JoinColumns({
+        @JoinColumn(name = "ENT", referencedColumnName = "ENT", insertable = false, updatable = false),
+        @JoinColumn(name = "MTACOD", referencedColumnName = "MTACOD", insertable = false, updatable = false)
+    })
+    private Mta mta;
+    public Mta getMta() { return mta; }
 
     public Integer getENT() { return ENT; }
     public void setENT(Integer ENT) { this.ENT = ENT; }

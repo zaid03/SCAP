@@ -14,18 +14,24 @@ import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
+import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.RestController;
 
+import com.example.backend.dto.subfamiliaConsultaDto;
+import com.example.backend.service.subfamiliaConsultaSearch;
 import com.example.backend.sqlserver2.model.Asu;
 import com.example.backend.sqlserver2.model.AsuId;
 import com.example.backend.sqlserver2.repository.AsuRepository;
 
+import jakarta.transaction.Transactional;
+
 @RestController
 @RequestMapping("/api/asu")
 public class AsuController {
-
     @Autowired
     private AsuRepository asuRepository;
+    @Autowired
+    private subfamiliaConsultaSearch subfamiliaconsultasearch;
 
     private static final String SIN_RESULTADO = "Sin resultado";
     private static final String ERROR = "Error :";
@@ -198,6 +204,45 @@ public class AsuController {
             }
 
             return ResponseEntity.ok(subfamilias);
+        } catch (DataAccessException ex) {
+            return ResponseEntity.status(HttpStatus.BAD_REQUEST).body(ERROR + ex.getMostSpecificCause().getMessage());
+        }
+    }
+
+    //main fetch search for subfamilias
+    @GetMapping("/consulta-subfamilias")
+    @Transactional
+    public ResponseEntity<?> subfamiliasConsulta(
+        @RequestParam Integer ent,
+        @RequestParam(required = false) String searchTerm,
+        @RequestParam(defaultValue = "0") int page,
+        @RequestParam(defaultValue = "20") int size,
+        @RequestParam(required = false) String sort,
+        @RequestParam(defaultValue = "asc") String direction
+    ) {
+        try {
+            List<subfamiliaConsultaDto> subfamilias = subfamiliaconsultasearch.searchSubfamiliaConsulta(ent,searchTerm, page, size, sort, direction);
+
+            if (subfamilias.isEmpty()) {
+                return ResponseEntity.status(HttpStatus.NOT_FOUND).body(SIN_RESULTADO);
+            }
+
+            return ResponseEntity.ok(subfamilias);
+        } catch (DataAccessException ex) {
+            return ResponseEntity.status(HttpStatus.BAD_REQUEST).body(ERROR + ex.getMostSpecificCause().getMessage());
+        }
+    }
+
+    //fetching amount of rows for subfamilias
+    @GetMapping("/count-subfamilias")
+    @Transactional
+    public ResponseEntity<?> subfamiliasCount(
+        @RequestParam Integer ent,
+        @RequestParam(required = false) String searchTerm
+    ) {
+        try {
+            long count = subfamiliaconsultasearch.countAlbaranConsulta(ent, searchTerm);
+            return ResponseEntity.ok(count);
         } catch (DataAccessException ex) {
             return ResponseEntity.status(HttpStatus.BAD_REQUEST).body(ERROR + ex.getMostSpecificCause().getMessage());
         }

@@ -2,10 +2,15 @@ package com.example.backend.sqlserver2.repository;
 
 import java.util.List;
 
+import org.springframework.data.jpa.domain.Specification;
+import org.springframework.data.jpa.repository.EntityGraph;
 import org.springframework.data.jpa.repository.JpaRepository;
+import org.springframework.data.jpa.repository.JpaSpecificationExecutor;
 import org.springframework.data.jpa.repository.Modifying;
 import org.springframework.data.jpa.repository.Query;
 import org.springframework.stereotype.Repository;
+import org.springframework.data.domain.Pageable;
+import org.springframework.data.domain.Page;
 import org.springframework.transaction.annotation.Transactional;
 
 import com.example.backend.dto.magcodOnly;
@@ -14,7 +19,7 @@ import com.example.backend.sqlserver2.model.AsuId;
 import com.example.backend.dto.ArticuloSubfamilia;
 
 @Repository
-public interface AsuRepository extends JpaRepository<Asu, AsuId> {
+public interface AsuRepository extends JpaRepository<Asu, AsuId>, JpaSpecificationExecutor<Asu> {
     //find an art name to add subs
     List<Asu> findByENTAndAFACODAndASUCOD(int ENT, String AFACOD, String ASUCOD);
 
@@ -52,4 +57,14 @@ public interface AsuRepository extends JpaRepository<Asu, AsuId> {
         AND a.ASUCOD = :asucod
         """)
     List<magcodOnly> findMagcods(Integer ent, String afacod, String asucod);
+
+    //fetch for subfamilia
+    @EntityGraph(attributePaths = "mta")
+    List<Asu> findByENT(Integer ent, Pageable pageable);
+    @Override
+    @EntityGraph(attributePaths = "mta")
+    Page<Asu> findAll(Specification<Asu> spec, Pageable pageable);
+
+    //fetching amount of rows for subfamilia
+    Integer countByENT(Integer ent);
 }
