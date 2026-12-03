@@ -18,7 +18,6 @@ import com.example.backend.dto.AsuSubfamiliaProjection;
 import com.example.backend.sqlserver2.model.Asu;
 import com.example.backend.sqlserver2.model.AsuId;
 import com.example.backend.dto.ArticuloSubfamilia;
-import com.example.backend.dto.AsuSubfamiliaDto;
 
 @Repository
 public interface AsuRepository extends JpaRepository<Asu, AsuId>, JpaSpecificationExecutor<Asu> {

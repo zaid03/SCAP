@@ -2,6 +2,9 @@ package com.example.backend.controller;
 
 import com.example.backend.config.TestSecurityConfig;
 import com.example.backend.config.TestExceptionHandler;
+import com.example.backend.dto.AsuSubfamiliaProjection;
+import com.example.backend.dto.subfamiliaConsultaDto;
+import com.example.backend.service.subfamiliaConsultaSearch;
 import com.example.backend.sqlserver2.model.Asu;
 import com.example.backend.sqlserver2.model.AsuId;
 import com.example.backend.sqlserver2.repository.AsuRepository;
@@ -43,8 +46,28 @@ public class AsuControllerTest {
     @MockitoBean
     private AsuRepository asuRepository;
 
+    @MockitoBean
+    private subfamiliaConsultaSearch subfamiliaConsultaSearch;
+
     @Autowired
     private ObjectMapper objectMapper;
+
+    private AsuSubfamiliaProjection projectedSubfamilia() {
+        return new AsuSubfamiliaProjection() {
+            @Override
+            public Integer getENT() { return 1; }
+            @Override
+            public String getAFACOD() { return "AF"; }
+            @Override
+            public String getASUCOD() { return "Z"; }
+            @Override
+            public String getASUDES() { return "description"; }
+            @Override
+            public String getASUECO() { return "economic"; }
+            @Override
+            public Integer getMTACOD() { return 7; }
+        };
+    }
 
     @Test
     void getArtName_returnsListOr404() throws Exception {
@@ -75,16 +98,24 @@ public class AsuControllerTest {
     }
 
     @Test
-    void getSubfamilias_returnsListOr404() throws Exception {
-        Asu a = new Asu(); a.setASUCOD("Z"); a.setASUDES("d");
-        when(asuRepository.findByENTAndAFACOD(1, "AF")).thenReturn(List.of(a));
+    void getSubfamilias_returnsProjectedFieldsOr404() throws Exception {
+        when(asuRepository.findProjectedByENTAndAFACOD(1, "AF"))
+            .thenReturn(List.of(projectedSubfamilia()));
 
         mockMvc.perform(get("/api/asu/by-ent-afacod/1/AF").accept(MediaType.APPLICATION_JSON))
             .andDo(print())
             .andExpect(status().isOk())
-            .andExpect(jsonPath("$", hasSize(1)));
+            .andExpect(jsonPath("$", hasSize(1)))
+            .andExpect(jsonPath("$[0].ent").value(1))
+            .andExpect(jsonPath("$[0].afacod").value("AF"))
+            .andExpect(jsonPath("$[0].asucod").value("Z"))
+            .andExpect(jsonPath("$[0].asudes").value("description"))
+            .andExpect(jsonPath("$[0].asueco").value("economic"))
+            .andExpect(jsonPath("$[0].mtacod").value(7))
+            .andExpect(jsonPath("$[0].conn").doesNotExist())
+            .andExpect(jsonPath("$[0].mta").doesNotExist());
 
-        when(asuRepository.findByENTAndAFACOD(2, "XX")).thenReturn(List.of());
+        when(asuRepository.findProjectedByENTAndAFACOD(2, "XX")).thenReturn(List.of());
         mockMvc.perform(get("/api/asu/by-ent-afacod/2/XX"))
             .andDo(print())
             .andExpect(status().isNotFound())
@@ -93,11 +124,101 @@ public class AsuControllerTest {
 
     @Test
     void getSubfamilias_returns400OnDataAccessException() throws Exception {
-        when(asuRepository.findByENTAndAFACOD(anyInt(), anyString()))
+        when(asuRepository.findProjectedByENTAndAFACOD(anyInt(), anyString()))
             .thenThrow(new DataAccessResourceFailureException("DB down"));
 
         mockMvc.perform(get("/api/asu/by-ent-afacod/1/AF"))
             .andDo(print())
+            .andExpect(status().isBadRequest())
+            .andExpect(content().string(containsString("Error :")));
+    }
+
+    @Test
+    void subfamiliasConsulta_returnsPagedSearchResults() throws Exception {
+        subfamiliaConsultaDto row = new subfamiliaConsultaDto(
+            "AF",
+            "S1",
+            "Description",
+            "EC",
+            3,
+            new subfamiliaConsultaDto.MtaDto("Warehouse")
+        );
+        when(subfamiliaConsultaSearch.searchSubfamiliaConsulta(
+            1, "search", 2, 50, "asucod", "desc"
+        )).thenReturn(List.of(row));
+
+        mockMvc.perform(get("/api/asu/consulta-subfamilias")
+                .param("ent", "1")
+                .param("searchTerm", "search")
+                .param("page", "2")
+                .param("size", "50")
+                .param("sort", "asucod")
+                .param("direction", "desc"))
+            .andExpect(status().isOk())
+            .andExpect(jsonPath("$[0].afacod").value("AF"))
+            .andExpect(jsonPath("$[0].asucod").value("S1"))
+            .andExpect(jsonPath("$[0].asudes").value("Description"))
+            .andExpect(jsonPath("$[0].asueco").value("EC"))
+            .andExpect(jsonPath("$[0].mtacod").value(3))
+            .andExpect(jsonPath("$[0].mta.mtades").value("Warehouse"));
+
+        verify(subfamiliaConsultaSearch).searchSubfamiliaConsulta(
+            1, "search", 2, 50, "asucod", "desc"
+        );
+    }
+
+    @Test
+    void subfamiliasConsulta_returns404WhenEmpty() throws Exception {
+        when(subfamiliaConsultaSearch.searchSubfamiliaConsulta(
+            1, null, 0, 20, null, "asc"
+        )).thenReturn(List.of());
+
+        mockMvc.perform(get("/api/asu/consulta-subfamilias").param("ent", "1"))
+            .andExpect(status().isNotFound())
+            .andExpect(content().string("Sin resultado"));
+    }
+
+    @Test
+    void subfamiliasConsulta_returns400OnDataAccessException() throws Exception {
+        when(subfamiliaConsultaSearch.searchSubfamiliaConsulta(
+            anyInt(),
+            nullable(String.class),
+            anyInt(),
+            anyInt(),
+            nullable(String.class),
+            anyString()
+        )).thenThrow(new DataAccessResourceFailureException("DB down"));
+
+        mockMvc.perform(get("/api/asu/consulta-subfamilias").param("ent", "1"))
+            .andExpect(status().isBadRequest())
+            .andExpect(content().string(containsString("Error :")));
+    }
+
+    @Test
+    void subfamiliasCount_returnsCountAndPassesSearchTerm() throws Exception {
+        when(subfamiliaConsultaSearch.countAlbaranConsulta(1, "search")).thenReturn(12L);
+        when(subfamiliaConsultaSearch.countAlbaranConsulta(1, null)).thenReturn(0L);
+
+        mockMvc.perform(get("/api/asu/count-subfamilias")
+                .param("ent", "1")
+                .param("searchTerm", "search"))
+            .andExpect(status().isOk())
+            .andExpect(content().string("12"));
+
+        mockMvc.perform(get("/api/asu/count-subfamilias").param("ent", "1"))
+            .andExpect(status().isOk())
+            .andExpect(content().string("0"));
+
+        verify(subfamiliaConsultaSearch).countAlbaranConsulta(1, "search");
+        verify(subfamiliaConsultaSearch).countAlbaranConsulta(1, null);
+    }
+
+    @Test
+    void subfamiliasCount_returns400OnDataAccessException() throws Exception {
+        when(subfamiliaConsultaSearch.countAlbaranConsulta(anyInt(), nullable(String.class)))
+            .thenThrow(new DataAccessResourceFailureException("DB down"));
+
+        mockMvc.perform(get("/api/asu/count-subfamilias").param("ent", "1"))
             .andExpect(status().isBadRequest())
             .andExpect(content().string(containsString("Error :")));
     }
