@@ -17,6 +17,7 @@ import static org.mockito.Mockito.never;
 import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.verifyNoInteractions;
 import static org.mockito.Mockito.when;
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.delete;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.autoconfigure.web.servlet.WebMvcTest;
 import org.springframework.context.annotation.Import;
@@ -48,6 +49,7 @@ import com.example.backend.sqlserver2.model.Ter;
 import com.example.backend.sqlserver2.model.TerId;
 import com.example.backend.sqlserver2.repository.FacRepository;
 import com.example.backend.sqlserver2.repository.FdeRepository;
+import com.example.backend.sqlserver2.repository.FdtRepository;
 import com.example.backend.sqlserver2.repository.GbsRepository;
 import com.example.backend.sqlserver2.repository.TerRepository;
 import com.fasterxml.jackson.databind.ObjectMapper;
@@ -79,6 +81,9 @@ public class FacControllerTest {
 
     @MockitoBean
     private FdeRepository fdeRepository;
+
+    @MockitoBean
+    private FdtRepository fdtRepository;
 
     @MockitoBean
     private GbsRepository gbsRepository;
@@ -947,5 +952,73 @@ public class FacControllerTest {
             .andDo(print())
             .andExpect(status().isBadRequest())
             .andExpect(content().string(containsString("Error :")));
+    }
+
+    @Test
+    void eliminarFactura_returnsBadRequestWhenRequiredFieldIsMissing() throws Exception {
+        Map<String, Object> payload = new HashMap<>();
+        payload.put("ENT", 1);
+        payload.put("EJE", "E1");
+        payload.put("FACNUM", null);
+
+        mockMvc.perform(delete("/api/fac/factura-eliminar")
+                .contentType(MediaType.APPLICATION_JSON)
+                .content(objectMapper.writeValueAsString(payload)))
+            .andExpect(status().isBadRequest())
+            .andExpect(content().string("Falta datos obligatorios"));
+
+        verifyNoInteractions(facRepository, fdeRepository, fdtRepository);
+    }
+
+    @Test
+    void eliminarFactura_returnsNotFoundWithoutDeletingChildrenWhenFacturaDoesNotExist() throws Exception {
+        FacId id = new FacId(1, "E1", 555);
+        when(facRepository.existsById(id)).thenReturn(false);
+        Map<String, Object> payload = Map.of("ENT", 1, "EJE", "E1", "FACNUM", 555);
+
+        mockMvc.perform(delete("/api/fac/factura-eliminar")
+                .contentType(MediaType.APPLICATION_JSON)
+                .content(objectMapper.writeValueAsString(payload)))
+            .andExpect(status().isNotFound())
+            .andExpect(content().string("Sin resultado"));
+
+        verify(facRepository).existsById(id);
+        verify(facRepository, never()).deleteById(any(FacId.class));
+        verifyNoInteractions(fdeRepository, fdtRepository);
+    }
+
+    @Test
+    void eliminarFactura_deletesDetailsAndFacturaWhenFound() throws Exception {
+        FacId id = new FacId(1, "E1", 555);
+        when(facRepository.existsById(id)).thenReturn(true);
+        Map<String, Object> payload = Map.of("ENT", 1, "EJE", "E1", "FACNUM", 555);
+
+        mockMvc.perform(delete("/api/fac/factura-eliminar")
+                .contentType(MediaType.APPLICATION_JSON)
+                .content(objectMapper.writeValueAsString(payload)))
+            .andExpect(status().isNoContent())
+            .andExpect(content().string(""));
+
+        verify(facRepository).existsById(id);
+        verify(fdeRepository).deleteByENTAndEJEAndFACNUM(1, "E1", 555);
+        verify(fdtRepository).deleteByENTAndEJEAndFACNUM(1, "E1", 555);
+        verify(facRepository).deleteById(id);
+    }
+
+    @Test
+    void eliminarFactura_returnsBadRequestWhenRepositoryFails() throws Exception {
+        FacId id = new FacId(1, "E1", 555);
+        when(facRepository.existsById(id))
+            .thenThrow(new DataAccessResourceFailureException("DB down"));
+        Map<String, Object> payload = Map.of("ENT", 1, "EJE", "E1", "FACNUM", 555);
+
+        mockMvc.perform(delete("/api/fac/factura-eliminar")
+                .contentType(MediaType.APPLICATION_JSON)
+                .content(objectMapper.writeValueAsString(payload)))
+            .andExpect(status().isBadRequest())
+            .andExpect(content().string(containsString("Error :")));
+
+        verifyNoInteractions(fdeRepository, fdtRepository);
+        verify(facRepository, never()).deleteById(any(FacId.class));
     }
 }
