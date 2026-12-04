@@ -2,7 +2,6 @@ package com.example.backend.controller;
 
 import java.time.LocalDate;
 import java.time.LocalDateTime;
-import java.util.ArrayList;
 import java.util.List;
 import java.util.Objects;
 import java.util.Optional;
@@ -13,6 +12,7 @@ import org.springframework.data.jpa.domain.Specification;
 import org.springframework.format.annotation.DateTimeFormat;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
+import org.springframework.web.bind.annotation.DeleteMapping;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PatchMapping;
 import org.springframework.web.bind.annotation.PathVariable;
@@ -34,12 +34,12 @@ import com.example.backend.service.SicalService;
 import com.example.backend.sqlserver2.model.Fac;
 import com.example.backend.sqlserver2.model.FacId;
 import com.example.backend.sqlserver2.model.Fde;
-import com.example.backend.sqlserver2.model.Gbs;
+import com.example.backend.sqlserver2.model.Fdt;
 import com.example.backend.sqlserver2.model.Ter;
 import com.example.backend.sqlserver2.model.TerId;
 import com.example.backend.sqlserver2.repository.FacRepository;
 import com.example.backend.sqlserver2.repository.FdeRepository;
-import com.example.backend.sqlserver2.repository.GbsRepository;
+import com.example.backend.sqlserver2.repository.FdtRepository;
 import com.example.backend.sqlserver2.repository.TerRepository;
 
 @RestController
@@ -52,7 +52,7 @@ public class FacController {
     @Autowired
     private FdeRepository fdeRepository;
     @Autowired
-    private GbsRepository gbsRepository;
+    private FdtRepository fdtRepository;
     @Autowired
     private FacturaSearch facturaSearch;
     @Autowired
@@ -348,45 +348,28 @@ public class FacController {
         return null;
     }
 
-    // private ResponseEntity<?> procesarBolsas(Contabilizar payload) {
-    //     List<Fde> applicacionesList = fdeRepository.findByENTAndEJEAndFACNUM(
-    //         payload.ENT(), payload.EJE(), payload.FACNUM()
-    //     );
+    //deleting a factura
+    public record facturaData(Integer ENT, String EJE, Integer FACNUM) {}
+    @DeleteMapping("/factura-eliminar")
+    public ResponseEntity<?> eliminarFactura(
+        @RequestBody facturaData payload
+    ) {
+        try {
+            if (payload == null || payload.ENT() == null || payload.EJE() == null || payload.FACNUM() == null) {
+                return ResponseEntity.status(HttpStatus.BAD_REQUEST).body("Falta datos obligatorios");
+            }
 
-    //     List<String> errores = new ArrayList<>();
-        
-    //     for (Fde fde : applicacionesList) {
-    //         procesarFdeYBolsa(payload, fde, errores);
-    //     }
-        
-    //     if (!errores.isEmpty()) {
-    //         return ResponseEntity.badRequest()
-    //             .body("No existe bolsa para: " + String.join(", ", errores));
-    //     }
-        
-    //     return null;
-    // }
+            FacId id = new FacId(payload.ENT(), payload.EJE(), payload.FACNUM());
+            if (!facRepository.existsById(id)) {
+                return ResponseEntity.status(HttpStatus.NOT_FOUND).body(SIN_RESULTADO);
+            }
 
-    // private void procesarFdeYBolsa(Contabilizar payload, Fde fde, List<String> errores) {
-    //     Optional<Gbs> bolsaOptio = gbsRepository.findByENTAndEJEAndCGECODAndGBSORGAndGBSFUNAndGBSECO(
-    //         payload.ENT(), payload.EJE(), payload.CGECOD(), 
-    //         fde.getFDEORG(), fde.getFDEFUN(), fde.getFDEECO()
-    //     );
-        
-    //     if (bolsaOptio.isEmpty()) {
-    //         errores.add(fde.getFDEORG() + "/" + fde.getFDEFUN() + "/" + fde.getFDEECO());
-    //         return;
-    //     }
-        
-    //     Gbs bolsa = bolsaOptio.get();
-    //     Double fdeimp = fde.getFDEIMP() != null ? fde.getFDEIMP() : 0.0;
-    //     Double fdedif = fde.getFDEDIF() != null ? fde.getFDEDIF() : 0.0;
-        
-    //     Double newGbsius = bolsa.getGBSIUS() + fdeimp + fdedif;
-    //     Double newGbsiut = bolsa.getGBSIUT() + fdeimp + fdedif;
-        
-    //     bolsa.setGBSIUS(newGbsius);
-    //     bolsa.setGBSIUT(newGbsiut);
-    //     gbsRepository.save(bolsa);
-    // }
+            fdeRepository.deleteByENTAndEJEAndFACNUM(payload.ENT(), payload.EJE(), payload.FACNUM());
+            fdtRepository.deleteByENTAndEJEAndFACNUM(payload.ENT(), payload.EJE(), payload.FACNUM());
+            facRepository.deleteById(id);
+            return ResponseEntity.noContent().build();
+        } catch (DataAccessException ex) {
+            return ResponseEntity.status(HttpStatus.BAD_REQUEST).body(ERROR + ex.getMostSpecificCause().getMessage());
+        }
+    }
 }

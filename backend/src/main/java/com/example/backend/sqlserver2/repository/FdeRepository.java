@@ -40,7 +40,7 @@ public interface FdeRepository extends JpaRepository<Fde, FdeId> {
     //selecting all facturas in consulta de del contabilizado
     List<FdeFacTerProjection> findByENTAndEJEAndFac_FACFCOIsNotNullAndFDEIMPGreaterThanOrENTAndEJEAndFac_FACFCOIsNotNullAndFDEDIFGreaterThan(Integer ent1, String eje1, Double fdeimp, Integer ent2, String eje2, Double fdedif);
 
-    //cambiar contrato sin contrato option
+    //cambiar contrato sin contrato option and deleting a factura
     @Modifying
     @Transactional
     int deleteByENTAndEJEAndFACNUM(Integer ent, String eje, Integer facnum);

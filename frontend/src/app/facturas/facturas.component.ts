@@ -48,7 +48,6 @@ export class FacturasComponent {
   private backupFacturas: any[] = [];
   page = 0;
   pageSize = 20;
-  facturaMessageIsSuccess: boolean = false;
   estadoMessage: string = '';
   isEstadoMessage: boolean = false;
   public Math = Math;
@@ -100,26 +99,114 @@ export class FacturasComponent {
     this.isLoading = true;
     this.http.get<any>(`${environment.backendUrl}/api/fac/noCont/${this.entcod}/${this.eje}/${this.centroGestor}`).subscribe({
       next: (response) => {
-        if (!Array.isArray(response) || response.length === 0) {
-          this.facturaMessageIsSuccess = true;
-          this.filterFacturaMessage = 'No hay facturas por las medidas de búsqueda';
-          this.facturas = [];
-          this.defaultFacturas = [];
-          this.updatePagination();
-          this.isLoading = false;
-        } else {
-          this.facturas = response;
-          this.backupFacturas = Array.isArray(response) ? [...response] : [];
-          this.defaultFacturas = [...this.backupFacturas];
-          this.page = 0;
-          this.updatePagination();
-          this.isLoading = false;
-        }
+        this.facturas = response;
+        this.backupFacturas = Array.isArray(response) ? [...response] : [];
+        this.defaultFacturas = [...this.backupFacturas];
+        this.page = 0;
+        this.isLoading = false;
       }, error: (err) => {
         this.filterFacturaMessage= err.error.error ?? err.error;
         this.isLoading = false;
       }
     });
+  }
+
+  //search functions
+  onEjeInput(event: Event) {
+    const input = event.target as HTMLInputElement;
+    const sanitized = input.value.replace(/\D+/g, '').slice(0, 4);
+    input.value = sanitized;
+    this.facturaSearch = sanitized;
+    this.facturaSearchTouched = true;
+  }
+  
+  filterFacturaMessage: string = '';
+  fechaTipo: 'registro' | 'factura' | 'contable' | 'Fecha' | '' = '';
+  estadoTipo: 'contabilizadas' | 'noContabilizadas' | 'ptApplidas' | 'sinPtApplicar' | '' = 'noContabilizadas';
+  fromDate: string = '';
+  toDate: string = '';
+  facturaSearch: string = '';
+  isSearching = false;
+  public searchQuery: string = '';
+  filterFacturas(): void {
+    this.limpiarMEssages();
+
+    this.isLoading = true;
+    if (this.entcod == null || this.eje == null || !this.centroGestor) {
+      this.filterFacturaMessage = 'Faltan datos de sesión.';
+      this.isLoading = false;
+      return;
+    }
+    if ((this.fromDate || this.toDate) && !this.fechaTipo) {
+      this.filterFacturaMessage = 'Seleccione un tipo de fecha antes de buscar.';
+      this.isLoading = false;
+      return;
+    }
+
+    const params: Record<string, string> = {
+      ent: String(this.entcod),
+      eje: String(this.eje),
+      cgecod: this.centroGestor,
+    };
+
+    if (this.estadoTipo) {
+      params['estado'] = this.estadoTipo;
+    }
+
+    if (this.fechaTipo) {
+      params['fecha'] = this.fechaTipo;
+    }
+
+    if (this.fromDate && this.fromDate.trim() !== '') {
+      params['fromDate'] = this.fromDate;
+    }
+
+    if (this.toDate && this.toDate.trim() !== '') {
+      params['toDate'] = this.toDate;
+    }
+
+    if (this.facturaSearch && this.facturaSearch.trim() !== '') {
+      params['ej_factura'] = this.facturaSearch;
+    }
+
+    if (this.searchQuery && this.searchQuery.trim() !== '') {
+      params['main_filter'] = this.searchQuery;
+    }
+
+    this.isSearching = true;
+    this.http.get<any[]>(`${environment.backendUrl}/api/fac/search-factura`, {params} )
+    .subscribe({
+      next: (res) => {
+        this.facturas = res;
+        this.defaultFacturas = [...this.facturas]
+        this.page = 0;
+        this.updatePagination();
+        this.isLoading = false;
+      },
+      error: (err) => {
+        this.facturas = [];
+        this.filterFacturaMessage = err.error.error ?? err.error;
+        this.isLoading = false;
+      }
+    });
+  }
+
+  forgetAll(): void{
+    this.limpiarMEssages();
+    this.facturaSearch = '';
+    this.searchQuery = '';
+    this.centroGestor = this.initialCentroGestor || '';
+    this.facturaSearchTouched = false;
+    this.searchQueryTouched = false;
+    this.fechaTipo = '';
+    this.estadoTipo = 'noContabilizadas';
+    this.fromDate = '';
+    this.toDate = '';
+    this.page = 0;
+    this.sortField = null;
+    this.sortDirection = 'asc';
+    this.isSearching = false; 
+    this.fetchFacturas();
   }
 
   //main table functions
@@ -561,103 +648,6 @@ export class FacturasComponent {
     ) ?? '';
   }
 
-  //search functions
-  onEjeInput(event: Event) {
-    const input = event.target as HTMLInputElement;
-    const sanitized = input.value.replace(/\D+/g, '').slice(0, 4);
-    input.value = sanitized;
-    this.facturaSearch = sanitized;
-    this.facturaSearchTouched = true;
-  }
-  
-  filterFacturaMessage: string = '';
-  
-  fechaTipo: 'registro' | 'factura' | 'contable' | 'Fecha' | '' = '';
-  estadoTipo: 'contabilizadas' | 'noContabilizadas' | 'ptApplidas' | 'sinPtApplicar' | '' = 'noContabilizadas';
-  fromDate: string = '';
-  toDate: string = '';
-  facturaSearch: string = '';
-  public searchQuery: string = '';
-  filterFacturas(): void {
-    this.limpiarMEssages();
-
-    this.isLoading = true;
-    if (this.entcod == null || this.eje == null || !this.centroGestor) {
-      this.filterFacturaMessage = 'Faltan datos de sesión.';
-      this.isLoading = false;
-      return;
-    }
-    if ((this.fromDate || this.toDate) && !this.fechaTipo) {
-      this.filterFacturaMessage = 'Seleccione un tipo de fecha antes de buscar.';
-      this.isLoading = false;
-      return;
-    }
-
-    const params: Record<string, string> = {
-      ent: String(this.entcod),
-      eje: String(this.eje),
-      cgecod: this.centroGestor,
-    };
-
-    if (this.estadoTipo) {
-      params['estado'] = this.estadoTipo;
-    }
-
-    if (this.fechaTipo) {
-      params['fecha'] = this.fechaTipo;
-    }
-
-    if (this.fromDate && this.fromDate.trim() !== '') {
-      params['fromDate'] = this.fromDate;
-    }
-
-    if (this.toDate && this.toDate.trim() !== '') {
-      params['toDate'] = this.toDate;
-    }
-
-    if (this.facturaSearch && this.facturaSearch.trim() !== '') {
-      params['ej_factura'] = this.facturaSearch;
-    }
-
-    if (this.searchQuery && this.searchQuery.trim() !== '') {
-      params['main_filter'] = this.searchQuery;
-    }
-
-    this.http.get<any[]>(`${environment.backendUrl}/api/fac/search-factura`, {params} )
-    .subscribe({
-      next: (res) => {
-        this.facturas = res;
-        this.defaultFacturas = [...this.facturas]
-        this.page = 0;
-        this.updatePagination();
-        this.isLoading = false;
-      },
-      error: (err) => {
-        this.facturas = [];
-        this.filterFacturaMessage = err.error.error ?? err.error;
-        this.isLoading = false;
-      }
-    });
-  }
-
-  forgetAll(): void{
-    this.limpiarMEssages();
-    this.facturaSearch = '';
-    this.searchQuery = '';
-    this.centroGestor = this.initialCentroGestor || '';
-    this.facturaSearchTouched = false;
-    this.searchQueryTouched = false;
-    this.fechaTipo = '';
-    this.estadoTipo = 'noContabilizadas';
-    this.fromDate = '';
-    this.toDate = '';
-    this.page = 0;
-    this.sortField = null;
-    this.sortDirection = 'asc';
-
-    this.fetchFacturas();
-  }
-
   tempFactura: any = {};
   isUpdate: boolean = false;
   backupData: any = [];
@@ -737,13 +727,37 @@ export class FacturasComponent {
   }
 
   closeFacturaDeleteGrid() {
+    this.limpiarMEssages();
     this.facturaDeleteGrid = false;
   }
 
   isDeletingFactura: boolean = false;
   eliminarFacturaError: string = '';
   eliminarFactura() {
+    const facnum = this.selectedFacturas.facnum
+    const payload = {
+      "ENT": this.entcod,
+      "EJE": this.eje,
+      "FACNUM": facnum
+    }
 
+    this.isDeletingFactura = true;
+    this.http.delete<void>(`${environment.backendUrl}/api/fac/factura-eliminar`, { body: payload }).subscribe({
+      next: (res) => {
+        this.closeFacturaDeleteGrid();
+        this.isDeletingFactura = false;
+        this.closeDetails();
+        if (this.isSearching) {
+          this.filterFacturas();
+        } else {
+          this.fetchFacturas();
+        }
+      },
+      error: (err) => {
+        this.eliminarFacturaError = err.error.error ?? err.error;
+        this.isDeletingFactura = false;
+      }
+    })
   }
 
   //sub detail grid's functions
