@@ -501,6 +501,8 @@ export class FacturasComponent {
 
     this.openAlbarnaes();
     this.isBlocked(this.selectedFacturas.facado);
+    this.albaranesDisabled = false;
+    this.facturaEliminarDisabled = false;
   }
 
   closeDetails() {
@@ -721,6 +723,29 @@ export class FacturasComponent {
     })
   }
 
+  facturaEliminarDisabled: boolean = false;
+  isEliminarDisabled(status: string): void {
+    this.facturaEliminarDisabled = status === 'contabilizada' && this.albaranesDisabled;
+    if (this.facturaEliminarDisabled) {
+      return;
+    }
+  }
+  
+  facturaDeleteGrid: boolean = false;
+  openFacturaDeleteGrid() {
+    this.facturaDeleteGrid = true;
+  }
+
+  closeFacturaDeleteGrid() {
+    this.facturaDeleteGrid = false;
+  }
+
+  isDeletingFactura: boolean = false;
+  eliminarFacturaError: string = '';
+  eliminarFactura() {
+
+  }
+
   //sub detail grid's functions
   detailView: 'Albaranes' | 'Contabilización' = 'Albaranes';
   albaranesOptio: 'albaranes' | 'aplicaciones' | 'descuentos' = 'albaranes';
@@ -771,21 +796,33 @@ export class FacturasComponent {
   albaranError: string = '';
   albaranesDisabled: boolean = false;
   isLoadingDetails: boolean = false;
+  isLoadingAlbaranes: boolean = false;
   fetchAlbaranesDEtail(facnum: number) {
     this.isLoadingDetails = true;
+    this.isLoadingAlbaranes = true;
+    this.albaranesDisabled = false;
     this.http.get<any>(`${environment.backendUrl}/api/alb/albaranes/${this.entcod}/${this.eje}/${facnum}`).subscribe({
       next: (response) => {
-        this.albaranesDisabled = true;
-        this.albaranes = response;
+        this.albaranes = Array.isArray(response) ? response : [];
+        this.albaranesDisabled = this.albaranes.length > 0;
         this.backipAlbaranes = Array.isArray(response) ? [...response] : [];
         this.isLoadingDetails = false;
+        this.isLoadingAlbaranes = false;
         this.pageAlbaranes = 0;
+        const factura = this.selectedFacturas;
+        if (factura?.facnum === facnum) {
+          this.isEliminarDisabled(
+            this.getStaus(factura.facado, factura.facimp, factura.faciec, factura.facidi)
+          );
+        }
       }, error: (err) => {
         this.albaranes = [];
         this.albaranesDisabled = false;
         this.albaranError = err.error.error ?? err.error;
         this.isLoadingDetails = false;
+        this.isLoadingAlbaranes = false;
         this.pageAlbaranes = 0;
+        this.facturaEliminarDisabled = false;
       }
     });
   }
@@ -871,7 +908,6 @@ export class FacturasComponent {
 
   //adding albaranes 
   albaranesAddGrid: boolean = false;
-  isLoadingAlbaranes: boolean = false;
   isAddingAlbaranes: boolean = false;
   albaranesError: string = '';
   albaranesDesde: string = '';
@@ -1648,5 +1684,6 @@ export class FacturasComponent {
     this.ADMessageSuccess = '';
     this.ADMessageError = '';
     this.addAlabaranError = '';
+    this.eliminarFacturaError = '';
   }
 }
