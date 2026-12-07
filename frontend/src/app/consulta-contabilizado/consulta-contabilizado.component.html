@@ -37,14 +37,16 @@
                             class="search-bar smallWidth"
                             placeholder="Económica"
                             [(ngModel)]="economica"
+                            (input)="numberOnly($event)"
                         />  
-                        <span>Ano Fact</span>
+                        <span>Año Fact</span>
                         <input 
                             type="text" 
                             name="Gestor" 
                             class="search-bar smallWidth"
-                            placeholder="Ano Fact"
+                            placeholder="Año Fact"
                             [(ngModel)]="ano"
+                            (input)="numberOnly($event)"
                         />                         
                     </div>
                     <div class="btns">

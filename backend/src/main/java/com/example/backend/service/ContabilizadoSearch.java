@@ -1,12 +1,12 @@
 package com.example.backend.service;
 
+import java.util.List;
+
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 
 import com.example.backend.dto.FdeFacTerProjection;
 import com.example.backend.sqlserver2.repository.FdeRepository;
-
-import java.util.List;
 
 @Service
 public class ContabilizadoSearch {
@@ -25,11 +25,12 @@ public class ContabilizadoSearch {
 
         if (facturas != null && !facturas.isEmpty()) {
             if (proveedor != null && !proveedor.isEmpty()) {
-                if (isNumbersOnly(proveedor)) {
-                    facturas = filterByProveedorAll(facturas, proveedor);
-                } else if (isMixed(proveedor)) {
-                    facturas = filterByProveedorNombre(facturas, proveedor);
-                }
+                facturas = filterByProveedorAll(facturas, proveedor);
+                // if (isNumbersOnly(proveedor)) {
+                //     facturas = filterByProveedorAll(facturas, proveedor);
+                // } else if (isMixed(proveedor)) {
+                //     facturas = filterByProveedorAll(facturas, proveedor);
+                // }
             }
             if (centroGestor != null && !centroGestor.isEmpty()) {
                 facturas = filterByCentroGestor(facturas, centroGestor);
@@ -44,8 +45,8 @@ public class ContabilizadoSearch {
         return facturas;
     }
 
-    private boolean isNumbersOnly(String text) {return text.matches("^[0-9]+$");}
-    private boolean isMixed(String text) {return !isNumbersOnly(text);}
+    // private boolean isNumbersOnly(String text) {return text.matches("^[0-9]+$");}
+    // private boolean isMixed(String text) {return !isNumbersOnly(text);}
 
     private List<FdeFacTerProjection> filterByProveedorAll (
         List<FdeFacTerProjection> facturas,
@@ -58,16 +59,18 @@ public class ContabilizadoSearch {
         }).toList();
     }
 
-    private List<FdeFacTerProjection> filterByProveedorNombre (
-        List<FdeFacTerProjection> facturas,
-        String proveedor
-    ) {
-        return facturas.stream().filter(f -> 
-            f.getFac() != null && f.getFac().getTer() != null &&
-            f.getFac().getTer().getTERNOM() != null && 
-            f.getFac().getTer().getTERNOM().toLowerCase().contains(proveedor.toLowerCase())
-        ).toList();
-    }
+    // private List<FdeFacTerProjection> filterByProveedorNombre (
+    //     List<FdeFacTerProjection> facturas,
+    //     String proveedor
+    // ) {
+    //     return facturas.stream().filter(f -> 
+    //         f.getFac() != null && f.getFac().getTer() != null &&
+    //         f.getFac().getTer().getTERNOM() != null && 
+    //         f.getFac().getTer().getTERNOM().toLowerCase().contains(proveedor.toLowerCase()) || 
+    //         f.getFac().getTer().getTERNOM() != null && 
+    //         f.getFac().getTer().getTERNOM().toLowerCase().contains(proveedor.toLowerCase()
+    //     ).toList();
+    // }
 
     private List<FdeFacTerProjection> filterByCentroGestor (
         List<FdeFacTerProjection> facturas,

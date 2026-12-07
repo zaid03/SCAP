@@ -77,11 +77,54 @@ export class ConsultaContabilizadoComponent {
         this.updatePagination;
       },
       error: (err) => {
+        this.facturas = [];
         this.facturaError = err.error.error || err.error;
         this.isLoading = false;
       }
     })
   }
+
+  proveedor: string = '';
+  centroGestor: string = '';
+  economica: string = '';
+  ano: number | null = null;
+  search() {
+    this.isLoading = true;
+    this.limpiarMEssages();
+
+    let params = new HttpParams().set('ent', this.entcod || '').set('eje', this.eje || '');
+    if (this.proveedor) params = params.set('proveedor', this.proveedor);
+    if (this.centroGestor) params = params.set('centroGestor', this.centroGestor);
+    if (this.economica) params = params.set('economica', this.economica);
+    if (this.ano !== null) params = params.set('ano', this.ano);
+
+    this.http.get<any>(`${environment.backendUrl}/api/fde/search-contabilizado`, { params }).subscribe({
+      next: (res) => {
+        this.isLoading = false;
+        this.facturas = res;
+        this.updatePagination();
+      },
+      error: (err) => {
+        this.facturas = [];
+        this.isLoading = false;
+        this.facturaError = err.error.error || err.error;
+      }
+    })
+  }
+
+  limpiarSearch() {
+    this.proveedor = '';
+    this.centroGestor = '';
+    this.economica = '';
+    this.ano = null;
+    this.fetchFacturas();
+  }
+
+  numberOnly(event: Event) {
+    const input = event.target as HTMLInputElement;
+    input.value = input.value.replace(/\D/g, '');
+  }
+
   private updatePagination(): void {const total = this.totalPages;
     if (total === 0) {this.page = 0; return;}
     if (this.page >= total) {this.page = total - 1;}
@@ -91,65 +134,6 @@ export class ConsultaContabilizadoComponent {
   prevPage(): void {if (this.page > 0) this.page--;}
   nextPage(): void {if (this.page < this.totalPages - 1) this.page++;}
   goToPage(event: any): void {const inputPage = Number(event.target.value); if (inputPage >= 1 && inputPage <= this.totalPages) {this.page = inputPage - 1;}}
-
-  private parseMoney(value: any): number {
-    if (value === null || value === undefined || value === '') return 0;
-    if (typeof value === 'number') return value;
-
-    let stringValue = String(value).trim();
-    const isParenthesizedNegative = /^\(.*\)$/.test(stringValue);
-
-    if (isParenthesizedNegative) {
-      stringValue = stringValue.replace(/[()]/g, '');
-    }
-
-    stringValue = stringValue
-      .replace(/\u00A0/g, ' ')
-      .replace(/[^\d.,-]/g, '');
-
-    if (stringValue.includes(',')) {
-      stringValue = stringValue.replace(/\./g, '').replace(',', '.');
-    }
-
-    const numberValue = parseFloat(stringValue);
-    if (isNaN(numberValue)) return 0;
-
-    return isParenthesizedNegative ? -numberValue : numberValue;
-  }
-
-  private formatCurrency(value: any): string {
-    return new Intl.NumberFormat('es-ES', {
-      style: 'currency',
-      currency: 'EUR',
-      minimumFractionDigits: 2
-    }).format(this.parseMoney(value));
-  }
-
-  importe(fdeimp: number, fdedif: number) {
-    if (!fdeimp && !fdedif) return 0;
-    return this.parseMoney(fdeimp) + this.parseMoney(fdedif);
-  }
-
-  private applyExcelCurrencyFormat(
-    worksheet: XLSX.WorkSheet,
-    rowCount: number
-  ): void {
-    const currencyFormat = '[$€-es-ES] #,##0.00';
-
-    for (let rowIndex = 2; rowIndex < rowCount + 2; rowIndex++) {
-      const cellAddress = XLSX.utils.encode_cell({
-        r: rowIndex,
-        c: 9
-      });
-      const cell = worksheet[cellAddress];
-
-      if (!cell) continue;
-
-      cell.v = this.parseMoney(cell.v);
-      cell.t = 'n';
-      cell.z = currencyFormat;
-    }
-  }
 
   //main table functions
   sortField: 'facnum' | 'facann' | 'facfac' | 'facdoc' | 'facdat' | 'facfco' | 'fdeorg' | 'fdefun' | 'fdeeco' | 'limporte' | 'ternif' | 'ternom' |'cgecod' | 'cgecod' | null = null;
@@ -247,39 +231,66 @@ export class ConsultaContabilizadoComponent {
     this.resizingColIndex = null;
   };
 
-  proveedor: string = '';
-  centroGestor: string = '';
-  economica: string = '';
-  ano: number | null = null;
-  search() {
-    this.isLoading = true;
-    this.limpiarMEssages();
+  private parseMoney(value: any): number {
+    if (value === null || value === undefined || value === '') return 0;
+    if (typeof value === 'number') return value;
 
-    let params = new HttpParams().set('ent', this.entcod || '').set('eje', this.eje || '');
-    if (this.proveedor) params = params.set('proveedor', this.proveedor);
-    if (this.centroGestor) params = params.set('centroGestor', this.centroGestor);
-    if (this.economica) params = params.set('economica', this.economica);
-    if (this.ano !== null) params = params.set('ano', this.ano);
+    let stringValue = String(value).trim();
+    const isParenthesizedNegative = /^\(.*\)$/.test(stringValue);
 
-    this.http.get<any>(`${environment.backendUrl}/api/fde/search-contabilizado`, { params }).subscribe({
-      next: (res) => {
-        this.isLoading = false;
-        this.facturas = res;
-        this.updatePagination();
-      },
-      error: (err) => {
-        this.isLoading = false;
-        this.facturaError = err.error.error || err.error;
-      }
-    })
+    if (isParenthesizedNegative) {
+      stringValue = stringValue.replace(/[()]/g, '');
+    }
+
+    stringValue = stringValue
+      .replace(/\u00A0/g, ' ')
+      .replace(/[^\d.,-]/g, '');
+
+    if (stringValue.includes(',')) {
+      stringValue = stringValue.replace(/\./g, '').replace(',', '.');
+    }
+
+    const numberValue = parseFloat(stringValue);
+    if (isNaN(numberValue)) return 0;
+
+    return isParenthesizedNegative ? -numberValue : numberValue;
   }
 
-  limpiarSearch() {
-    this.proveedor = '';
-    this.centroGestor = '';
-    this.economica = '';
-    this.ano = null;
-    this.fetchFacturas();
+  private formatCurrency(value: any): string {
+    return new Intl.NumberFormat('es-ES', {
+      style: 'currency',
+      currency: 'EUR',
+      minimumFractionDigits: 2
+    }).format(this.parseMoney(value));
+  }
+
+  importe(fdeimp: number, fdedif: number) {
+    if (!fdeimp && !fdedif) return 0;
+    return this.parseMoney(fdeimp) + this.parseMoney(fdedif);
+  }
+
+   private applyExcelCurrencyFormat(
+    worksheet: XLSX.WorkSheet,
+    rowCount: number,
+    currencyColumns: number[]
+  ): void {
+    const currencyFormat = '#,##0.00 [$€-es-ES]';
+
+    for (let rowIndex = 2; rowIndex < rowCount + 2; rowIndex++) {
+      for (const columnIndex of currencyColumns) {
+        const cellAddress = XLSX.utils.encode_cell({
+          r: rowIndex,
+          c: columnIndex
+        });
+
+        const cell = worksheet[cellAddress];
+        if (!cell) continue;
+
+        cell.v = this.parseMoney(cell.v);
+        cell.t = 'n';
+        cell.z = currencyFormat;
+      }
+    }
   }
 
   DownloadPDF() {
@@ -333,7 +344,7 @@ export class ConsultaContabilizadoComponent {
       styles: { font: 'helvetica', fontSize: 8 },
       headStyles: { fillColor: [240, 240, 240], textColor: 33, fontStyle: 'bold' },
       didParseCell: (data) => {
-        if (data.section === 'body' && data.column.index === 9) {
+        if (data.section === 'body' && (data.column.index === 9 || data.column.index === 0 || data.column.index === 2)) {
           data.cell.styles.halign = 'right';
         }
       },
@@ -400,7 +411,7 @@ export class ConsultaContabilizadoComponent {
     ]], { origin: 'A2' });
     XLSX.utils.sheet_add_json(worksheet, exportRows, { origin: 'A3', skipHeader: true });
 
-    this.applyExcelCurrencyFormat(worksheet, exportRows.length);
+    this.applyExcelCurrencyFormat(worksheet, exportRows.length, [9]);
 
     worksheet['!cols'] = [
       { wch: 10 },
