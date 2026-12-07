@@ -715,7 +715,7 @@ export class FacturasComponent {
 
   facturaEliminarDisabled: boolean = false;
   isEliminarDisabled(status: string): void {
-    this.facturaEliminarDisabled = status === 'contabilizada' && this.albaranesDisabled;
+    this.facturaEliminarDisabled = status === 'contabilizada' || this.albaranesDisabled;
     if (this.facturaEliminarDisabled) {
       return;
     }
