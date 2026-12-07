@@ -269,7 +269,7 @@ export class ConsultaContabilizadoComponent {
     return this.parseMoney(fdeimp) + this.parseMoney(fdedif);
   }
 
-   private applyExcelCurrencyFormat(
+  private applyExcelCurrencyFormat(
     worksheet: XLSX.WorkSheet,
     rowCount: number,
     currencyColumns: number[]
