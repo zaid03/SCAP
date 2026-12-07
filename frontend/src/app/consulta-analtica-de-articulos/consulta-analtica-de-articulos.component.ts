@@ -126,6 +126,14 @@ export class ConsultaAnalticaDeArticulosComponent {
         aValue = parseValue((a[this.sortColumn] ?? '').toString().toUpperCase());
         bValue = parseValue((b[this.sortColumn] ?? '').toString().toUpperCase());
       }
+
+      if (this.sortColumn === 'artcod') {
+        aValue = parseValue((a.artcod ?? '').toString().toUpperCase());
+        bValue = parseValue((b.artcod ?? '').toString().toUpperCase());
+      } else {
+        aValue = parseValue((a[this.sortColumn] ?? '').toString().toUpperCase());
+        bValue = parseValue((b[this.sortColumn] ?? '').toString().toUpperCase());
+      }
       
       const comparison = aValue.localeCompare(bValue);
       return this.sortDirection === 'asc' ? comparison : -comparison;
@@ -188,7 +196,7 @@ export class ConsultaAnalticaDeArticulosComponent {
     const doc = new jsPDF({ orientation: 'landscape', unit: 'pt', format: 'a4' });
     doc.setFont('helvetica', 'normal');
     doc.setFontSize(14);
-    doc.text('Consulta analîtica de familias', 40, 40);
+    doc.text('Consulta analítica de familias', 40, 40);
 
     autoTable(doc, {
       startY: 60,
@@ -205,7 +213,7 @@ export class ConsultaAnalticaDeArticulosComponent {
       }
     });
 
-    doc.save('Consulta_analîtica_de_articulos.pdf');
+    doc.save('Consulta_analítica_de_articulos.pdf');
   }
 
   DownloadExcel() {
@@ -225,7 +233,7 @@ export class ConsultaAnalticaDeArticulosComponent {
     }));
     
     const worksheet = XLSX.utils.aoa_to_sheet([]);
-    XLSX.utils.sheet_add_aoa(worksheet, [['Consulta analîtica de articulos']], { origin: 'A1' });
+    XLSX.utils.sheet_add_aoa(worksheet, [['Consulta analítica de articulos']], { origin: 'A1' });
     worksheet['!merges'] = [{ s: { r: 0, c: 0 }, e: { r: 0, c: 3 } }];
     XLSX.utils.sheet_add_aoa(worksheet, [['Ejer/Periodo', 'Articulo', 'Desc. articulo', 'Familias', 'Desc. familia']], { origin: 'A2' });
     XLSX.utils.sheet_add_json(worksheet, exportRows, { origin: 'A3', skipHeader: true });
@@ -243,7 +251,7 @@ export class ConsultaAnalticaDeArticulosComponent {
     const buffer = XLSX.write(workbook, { bookType: 'xlsx', type: 'array' });
     saveAs(
       new Blob([buffer], { type: 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet' }),
-      'Consulta_analîtica_de_articulos.xlsx'
+      'Consulta_analítica_de_articulos.xlsx'
     );
   }
 

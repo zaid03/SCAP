@@ -181,7 +181,7 @@ export class ConsultaAnaliticaAlmacenesComponent {
     const doc = new jsPDF({ orientation: 'landscape', unit: 'pt', format: 'a4' });
     doc.setFont('helvetica', 'normal');
     doc.setFontSize(14);
-    doc.text('Consulta analîtica de almacenes', 40, 40);
+    doc.text('Consulta analítica de almacenes', 40, 40);
 
     autoTable(doc, {
       startY: 60,
@@ -198,7 +198,7 @@ export class ConsultaAnaliticaAlmacenesComponent {
       }
     });
 
-    doc.save('Consulta_analîtica_de_almacenes.pdf');
+    doc.save('Consulta_analítica_de_almacenes.pdf');
   }
 
   downloadExcel() {
@@ -218,7 +218,7 @@ export class ConsultaAnaliticaAlmacenesComponent {
     }));
   
     const worksheet = XLSX.utils.aoa_to_sheet([]);
-    XLSX.utils.sheet_add_aoa(worksheet, [['Consulta analîtica de almacenes']], { origin: 'A1' });
+    XLSX.utils.sheet_add_aoa(worksheet, [['Consulta analítica de almacenes']], { origin: 'A1' });
     worksheet['!merges'] = [{ s: { r: 0, c: 0 }, e: { r: 0, c: 3 } }];
     XLSX.utils.sheet_add_aoa(worksheet, [['Ejer/Periodo', 'Cód. Almacén', 'Descripción', 'Centro Gestor', 'Cód. Instalación']], { origin: 'A2' });
     XLSX.utils.sheet_add_json(worksheet, exportRows, { origin: 'A3', skipHeader: true });
@@ -236,7 +236,7 @@ export class ConsultaAnaliticaAlmacenesComponent {
     const buffer = XLSX.write(workbook, { bookType: 'xlsx', type: 'array' });
     saveAs(
       new Blob([buffer], { type: 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet' }),
-      'Consulta_analîtica_de_almacenes.xlsx'
+      'Consulta_analítica_de_almacenes.xlsx'
     );
   }
 
