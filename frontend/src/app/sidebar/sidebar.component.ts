@@ -202,6 +202,9 @@ export class SidebarComponent implements OnInit {
       case 'subfamilia':
         this.router.navigate(['/subfamilia']);
         break;
+      case 'monitor-413':
+        this.router.navigate(['/monitor-413']);
+        break;
       default:
         break;
     }
