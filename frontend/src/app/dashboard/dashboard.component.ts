@@ -101,7 +101,7 @@ export class DashboardComponent implements OnInit {
   }
 
   isDisabled(code: string): boolean {
-    if ((code === 'acFac' || code === 'acMCon' || code === 'acRCon' || 'acM413') && !this.esContable) {
+    if ((code === 'acFac' || code === 'acMCon' || code === 'acRCon' || code === 'acM413') && !this.esContable) {
       return true;
     }
     if (code === 'acGBSM' && !this.cge) {
