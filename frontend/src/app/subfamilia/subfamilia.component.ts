@@ -110,7 +110,8 @@ export class SubfamiliaComponent {
     this.sortColumn = '';
     this.sortDirection = 'asc';
     this.searchTerm = '';
-    this.fetchSubFamilias()
+    this.fetchSubFamilias();
+    this.fetchItemsAmount();
   }
   fetchItemsAmount() {
     let params = `ent=${this.entcod}`;

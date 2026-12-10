@@ -85,12 +85,12 @@
                             <span class="sort-indicator" *ngIf="sortColumn === 'tercod'">{{ sortDirection === 'asc' ? '▲' : '▼' }}</span>
                             <div class="resizer" (mousedown)="startResize($event, 1)"></div>
                         </th>
-                        <th class="sortable resizable" (click)="toggleSort('ter_TERNOM')">
+                        <th class="sortable resizable" (click)="toggleSort('ter_ternom')">
                             Nombre Proveedor
                             <span class="sort-indicator" *ngIf="sortColumn === 'ter_TERNOM'">{{ sortDirection === 'asc' ? '▲' : '▼' }}</span>
                             <div class="resizer" (mousedown)="startResize($event, 2)"></div>
                         </th>
-                        <th class="sortable resizable" (click)="toggleSort('ter_TERNIF')">
+                        <th class="sortable resizable" (click)="toggleSort('ter_ternif')">
                             NIF Prov
                             <span class="sort-indicator" *ngIf="sortColumn === 'ter_TERNIF'">{{ sortDirection === 'asc' ? '▲' : '▼' }}</span>
                             <div class="resizer" (mousedown)="startResize($event, 3)"></div>
@@ -105,51 +105,70 @@
                             <span class="sort-indicator" *ngIf="sortColumn === 'facimp'">{{ sortDirection === 'asc' ? '▲' : '▼' }}</span>
                             <div class="resizer" (mousedown)="startResize($event, 5)"></div>
                         </th>
+                        <th class="sortable resizable" (click)="toggleSort('facdto')">
+                            Descuentos
+                            <span class="sort-indicator" *ngIf="sortColumn === 'facdto'">{{ sortDirection === 'asc' ? '▲' : '▼' }}</span>
+                            <div class="resizer" (mousedown)="startResize($event, 6)"></div>
+                        </th>
                         <th class="sortable resizable" (click)="toggleSort('facdoc')">
                             Núm. Factura
                             <span class="sort-indicator" *ngIf="sortColumn === 'facdoc'">{{ sortDirection === 'asc' ? '▲' : '▼' }}</span>
-                            <div class="resizer" (mousedown)="startResize($event, 6)"></div>
+                            <div class="resizer" (mousedown)="startResize($event, 7)"></div>
                         </th>
                         <th class="sortable resizable" (click)="toggleSort('facann')">
                             Año
                             <span class="sort-indicator" *ngIf="sortColumn === 'facann'">{{ sortDirection === 'asc' ? '▲' : '▼' }}</span>
-                            <div class="resizer" (mousedown)="startResize($event, 7)"></div>
+                            <div class="resizer" (mousedown)="startResize($event, 8)"></div>
                         </th>
                         <th class="sortable resizable" (click)="toggleSort('facfac')">
                             R.C.F
                             <span class="sort-indicator" *ngIf="sortColumn === 'facfac'">{{ sortDirection === 'asc' ? '▲' : '▼' }}</span>
-                            <div class="resizer" (mousedown)="startResize($event, 8)"></div>
+                            <div class="resizer" (mousedown)="startResize($event, 9)"></div>
                         </th>
                         <th class="sortable resizable" (click)="toggleSort('facdat')">
                             F.Factura
                             <span class="sort-indicator" *ngIf="sortColumn === 'facdat'">{{ sortDirection === 'asc' ? '▲' : '▼' }}</span>
-                            <div class="resizer" (mousedown)="startResize($event, 9)"></div>
+                            <div class="resizer" (mousedown)="startResize($event, 10)"></div>
                         </th>
                         <th class="sortable resizable" (click)="toggleSort('concod')">
                             Contrato AD
                             <span class="sort-indicator" *ngIf="sortColumn === 'concod'">{{ sortDirection === 'asc' ? '▲' : '▼' }}</span>
-                            <div class="resizer" (mousedown)="startResize($event, 10)"></div>
+                            <div class="resizer" (mousedown)="startResize($event, 11)"></div>
                         </th>
                         <th class="sortable resizable" (click)="toggleSort('faxtxt')">
                             Descripción
                             <span class="sort-indicator" *ngIf="sortColumn === 'faxtxt'">{{ sortDirection === 'asc' ? '▲' : '▼' }}</span>
-                            <div class="resizer" (mousedown)="startResize($event, 11)"></div>
+                            <div class="resizer" (mousedown)="startResize($event, 12)"></div>
                         </th>
                         <th class="sortable resizable" (click)="toggleSort('facado')">
                             Op. Contable
                             <span class="sort-indicator" *ngIf="sortColumn === 'facado'">{{ sortDirection === 'asc' ? '▲' : '▼' }}</span>
-                            <div class="resizer" (mousedown)="startResize($event, 12)"></div>
+                            <div class="resizer" (mousedown)="startResize($event, 13)"></div>
                         </th>
                         <th class="sortable resizable" (click)="toggleSort('facfco')">
                             F.contable
                             <span class="sort-indicator" *ngIf="sortColumn === 'facfco'">{{ sortDirection === 'asc' ? '▲' : '▼' }}</span>
-                            <div class="resizer" (mousedown)="startResize($event, 13)"></div>
+                            <div class="resizer" (mousedown)="startResize($event, 14)"></div>
                         </th>
                     </tr>
                 </thead>
                 <tbody>
-                    <tr *ngFor="let p of paginatedFacturas">
-
+                    <tr *ngFor="let f of facturas">
+                        <td style="cursor: pointer;">{{f.facnum}}</td>
+                        <td>{{f.tercod}}</td>
+                        <td>{{f.ter.ternom}}</td>
+                        <td>{{f.ter.ternif}}</td>
+                        <td>{{f.facfre | date:'dd-MM-yyyy'}}</td>
+                        <td>{{f.facimp | currency:'EUR':'symbol':'1.2-2':'es-ES'}}</td>
+                        <td>{{f.facdto | currency:'EUR':'symbol':'1.2-2':'es-ES'}}</td>
+                        <td>{{f.facdoc}}</td>
+                        <td>{{f.facann}}</td>
+                        <td>{{f.facfac}}</td>
+                        <td>{{f.facdat | date:'dd-MM-yyyy'}}</td>
+                        <td>{{f.concod}}</td>
+                        <td>{{f.factxt}}</td>
+                        <td>{{f.facado}}</td>
+                        <td>{{f.facfco | date:'dd-MM-yyyy'}}</td>
                     </tr>
                 </tbody>
             </table>
@@ -157,12 +176,13 @@
                 <button (click)="prevPage()" [disabled]="page === 0">Anterior</button>
                 <span>Página</span>
                 <input
-                type="number"
-                min="1"
-                [max]="totalPages"
-                [value]="page + 1"
-                (change)="goToPage($event)"
-                class="pagination-input"
+                    type="number"
+                    min="1"
+                    [max]="totalPages"
+                    [value]="page + 1"
+                    (change)="goToPage($event)"
+                    class="pagination-input"
+                    class="pagination-input"
                 />
                 <span>de {{ totalPages }}</span>
                 <button (click)="nextPage()" [disabled]="page + 1 >= totalPages">Siguiente</button>

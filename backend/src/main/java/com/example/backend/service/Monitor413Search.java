@@ -38,8 +38,8 @@ public class Monitor413Search {
         Map.entry("facfre", "FACFRE"),
         Map.entry("facimp", "FACIMP"),
         Map.entry("facdto", "FACDTO"),
-        Map.entry("ter.ternom", "ter.TERNOM"),
-        Map.entry("ter.ternif", "ter.TERNIF")
+        Map.entry("ter_ternom", "ter_TERNOM"),
+        Map.entry("ter_ternif", "ter_TERNIF")
     );
 
     private Monitor413Dto toDto(Fac fac) {

@@ -43,10 +43,12 @@ export class MonitorDe413Component {
   backupCge: string = '';
   facturas: any[] = [];
   page = 0;
+  totalPages: number = 0;
   pageSize = 20;
   mainFacturaSuccess: string = '';
   mainFacturaError: string = '';
   isLoading: boolean = false;
+  isSearching: boolean = false;
 
   ngOnInit(): void{
     this.limpiarMEssages();
@@ -66,96 +68,139 @@ export class MonitorDe413Component {
     }
 
     this.fetchFacturas();
+    this.fetchItemsAmount();
   }
 
   //main table functions
   fetchFacturas() {
+    let params = `ent=${this.entcod}&eje=${this.eje}&cge=${this.centroGestor}&page=${this.page}`;
 
+    if (this.isSearching) {
+      if (this.main_search) params += `&main_search=${encodeURIComponent(this.main_search)}`;
+      if (this.fechaTipo) {
+        if (this.fechaTipo) params += `&fechaTipo=${encodeURIComponent(this.fechaTipo)}`;
+        if (this.fromDate) {
+          params += `&fromDate=${encodeURIComponent(this.fromDate)}`;
+        }
+        if (this.toDate) {
+          params += `&toDate=${encodeURIComponent(this.toDate)}`;
+        }
+      }
+    }
+    if (this.sortColumn) {
+      params += `&sort=${encodeURIComponent(this.sortColumn)}`;
+      params += `&direction=${this.sortDirection}`;
+    }
+    let url = `${environment.backendUrl}/api/fac/filter-413?${params}`;
+
+    this.isLoading = true;
+    this.http.get<any>(url).subscribe({
+      next: (res) => {
+        this.isLoading = false;
+        this.facturas = res;
+      },
+      error: (err) => {
+        this.isLoading = false;
+        this.facturas = [];
+        this.mainFacturaError = err.error.error ?? err.error;
+      }
+    })
+  }
+
+  fetchItemsAmount() {
+    let params = `ent=${this.entcod}&eje=${this.eje}&cge=${this.centroGestor}`;
+
+    if (this.main_search) {
+      if (this.main_search) params += `&main_search=${encodeURIComponent(this.main_search)}`;
+    }
+    if (this.fechaTipo) {
+      if (this.fechaTipo) params += `&fechaTipo=${encodeURIComponent(this.fechaTipo)}`;
+      if (this.fromDate) {
+        params += `&fromDate=${encodeURIComponent(this.fromDate)}`;
+      }
+      if (this.toDate) {
+        params += `&toDate=${encodeURIComponent(this.toDate)}`;
+      }
+    }
+
+    this.http.get<any>(`${environment.backendUrl}/api/fac/count-413?${params}`).subscribe({
+      next: (res) => {
+        this.totalRowCount = Number(res);
+        this.totalPages = Math.ceil(res / 20);
+      },
+      error: (err) => {
+        console.warn(err.error.error || err.error);
+      }
+    })
+  }
+  prevPage(): void {
+    if (this.page > 0) {
+      this.page--;
+      this.fetchFacturas();
+    } 
+  }
+  nextPage(): void {
+    if (this.page < this.totalPages - 1) {
+      this.page++;
+      this.fetchFacturas();
+    }
+  }
+  goToPage(event: any): void {
+    const requestedPage = Number(event.target.value) - 1;
+
+    if (
+      requestedPage >= 0 &&
+      requestedPage < this.totalPages
+    ) {
+      this.page = requestedPage;
+      this.fetchFacturas();
+    }
   }
 
   main_search: string = '';
   fechaTipo: 'registro' | 'factura' | '' = '';
   fromDate: string = '';
-  toDate: string = ';'
+  toDate: string = '';
   searchFactura() {
+    const hasFilters = this.main_search.trim() !== '';
 
+    this.isSearching = hasFilters;
+    this.page = 0;
+    this.sortColumn = '';
+    this.fetchFacturas();
+    this.fetchItemsAmount();
   }
 
   limpiarSearch() {
     this.limpiarMEssages();
+    this.isSearching = false;
     this.main_search = '';
+    this.fechaTipo = '';
+    this.fromDate = '';
+    this.toDate = '';
     this.centroGestor = this.backupCge;
-  }
-  get paginatedFacturas(): any[] {
-    if (!this.facturas || this.facturas.length === 0) return [];
-    const start = this.page * this.pageSize;
-    return this.facturas.slice(start, start + this.pageSize);
-  }
-  get totalPages(): number {
-    return Math.max(1, Math.ceil((this.facturas?.length ?? 0) / this.pageSize));
-  }
-  prevPage(): void {
-    if (this.page > 0) this.page--;
-  }
-  nextPage(): void {
-    if (this.page < this.totalPages - 1) this.page++;
-  }
-  goToPage(event: any): void {
-    const inputPage = Number(event.target.value);
-    if (inputPage >= 1 && inputPage <= this.totalPages) {
-      this.page = inputPage - 1;
-    }
-  }
-  private updatePagination(): void {
-    const total = this.totalPages;
-    if (total === 0) {
-      this.page = 0;
-      return;
-    }
-    if (this.page >= total) {
-      this.page = total - 1;
-      return;
-    }
+    this.page = 0;
+    this.fetchFacturas();
+    this.fetchItemsAmount();
   }
 
-  sortField: 'facnum' | 'tercod' | 'ter_TERNOM' | 'ter_TERNIF' | 'facfre' | 'facimp' | 'facdoc' | 'facann' | 'facfac' | 'facdat' | 'concod' | 'faxtxt' | 'facado' | 'facfco' | null = null;
+  sortField: 'facnum' | 'tercod' | 'ter_TERNOM' | 'ter_TERNIF' | 'facfre' | 'facimp' | 'facdto' | 'facdoc' | 'facann' | 'facfac' | 'facdat' | 'concod' | 'factxt' | 'facado' | 'facfco' | null = null;
   sortColumn: string = '';
   sortDirection: 'asc' | 'desc' = 'asc';
-  private defaultProveedores: any[] = [];
-  toggleSort(column: string) {
-    if (this.sortColumn === column) {
-      this.sortDirection = this.sortDirection === 'asc' ? 'desc' : 'asc';
-    } else {
-      this.sortColumn = column;
-      this.sortDirection = 'asc';
-    }
-    this.applySort();
+  toggleSort(column: string): void {
+    this.sortColumn =
+      this.sortColumn === column
+        ? this.sortColumn
+        : column;
+
+    this.sortDirection =
+      this.sortColumn === column
+        ? (this.sortDirection === 'asc' ? 'desc' : 'asc')
+        : 'asc';
+
     this.page = 0;
-    this.updatePagination();
+    this.fetchFacturas();
   }
-
-  private applySort(): void {
-    if (!this.sortColumn) return;
-    this.facturas.sort((a, b) => {
-      let aValue: any;
-      let bValue: any;
-        aValue = a[this.sortColumn];
-        bValue = b[this.sortColumn];
-      
-      const aNum = Number(aValue);
-      const bNum = Number(bValue);
-      if (!isNaN(aNum) && !isNaN(bNum)) {
-        return this.sortDirection === 'asc' ? aNum - bNum : bNum - aNum;
-      }
-
-      aValue = (aValue ?? '').toString().toUpperCase();
-      bValue = (bValue ?? '').toString().toUpperCase();
-      if (aValue < bValue) return this.sortDirection === 'asc' ? -1 : 1;
-      if (aValue > bValue) return this.sortDirection === 'asc' ? 1 : -1;
-      return 0;
-    });
-  }
-
   private startX: number = 0;
   private startWidth: number = 0;
   private resizingColIndex: number | null = null;
@@ -184,6 +229,8 @@ export class MonitorDe413Component {
     document.removeEventListener('mouseup', this.stopResize);
     this.resizingColIndex = null;
   };
+
+  totalRowCount: number = 0;
 
   //misc 
   limpiarMEssages() {
