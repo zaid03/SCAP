@@ -472,8 +472,8 @@
                         >Eliminar</button>
                         <button 
                             class="purple-btn" 
-                            [disabled]="albaranesDisabled" 
-	                        [class.disabled-btn]="albaranesDisabled"
+                            [disabled]="albaranesDisabled || isUpdate" 
+	                        [class.disabled-btn]="albaranesDisabled || isUpdate"
                             (click)="openChangeAD()"
                         >Cambiar Contrato AD</button>
                         <button 

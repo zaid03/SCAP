@@ -533,11 +533,181 @@ export class MonitorDe413Component {
     );
   }
 
+  //details grid
+  selectedFacturas: any = null;
+  showDetails(subfamilia: any) {
+    this.limpiarMEssages();
+    this.selectedFacturas = subfamilia;
+    if (this.selectedFacturas.facfre) {
+      this.selectedFacturas.facfre = this.datePipe.transform(this.selectedFacturas.facfre, 'yyyy-MM-dd');
+    }
+
+    this.openAlbarnaes();
+  }
+
+  closeDetails() {
+    this.limpiarMEssages();
+    this.selectedFacturas = null;
+  }
+
+  public getPendingApply(f: any): number {
+    if (!f) return 0;
+    const toNum = (v: any) => (v === null || v === undefined || v === '' ? 0 : Number(v) || 0);
+    let pending = toNum(f.facimp) - (toNum(f.faciec) + toNum(f.facidi));
+    return Math.round(pending * 100) / 100;
+  }
+
+  facturaDetailsError: string = '';
+  facturaDetailsSuccess: string = '';
+  isUpdating: boolean = false;
   
+
+  //sub detail grid's functions
+  detailView: 'Albaranes' | 'Contabilización' = 'Albaranes';
+  albaranesOptio: 'albaranes' | 'aplicaciones' | 'descuentos' = 'albaranes';
+  albaranes: any[] = [];
+  apalicaciones: any[] = [];
+  descuentos: any[] = [];
+  moreInfoMessageError: string = '';
+  AlbaranesGrid: boolean = false;
+  ContabilizacionGrid: boolean = false;
+  albaranesGrid: boolean = false;
+  aplicacionesGrid: boolean = false;
+  descuentosGrid: boolean = false;
+  openAlbarnaes() {
+    this.limpiarMEssages();
+    this.AlbaranesGrid = true;
+    this.ContabilizacionGrid = false;
+    this.detailView = 'Albaranes';
+    this.setAlbaranesOptio('albaranes', this.selectedFacturas.facnum);
+  }
+  setAlbaranesOptio(option: 'albaranes' | 'aplicaciones' | 'descuentos', facnum: number): void {
+    this.albaranesOptio = option;
+    this.limpiarMEssages();
+    this.albaranes = [];
+    this.apalicaciones = [];
+    this.descuentos = [];
+
+    if ( option === 'albaranes') {this.fetchAlbaranesDEtail(facnum);}
+    if ( option === 'aplicaciones') {this.fetchApplicacionesDetails(facnum);}
+    if ( option === 'descuentos') {this.fetchDescuentosDetails(facnum);}
+  }
+
+  albaranError: string = '';
+  albaranesDisabled: boolean = false;
+  isLoadingDetails: boolean = false;
+  isLoadingAlbaranes: boolean = false;
+  fetchAlbaranesDEtail(facnum: number) {
+    this.isLoadingDetails = true;
+    this.isLoadingAlbaranes = true;
+    this.albaranesDisabled = false;
+    this.http.get<any>(`${environment.backendUrl}/api/alb/albaranes/${this.entcod}/${this.eje}/${facnum}`).subscribe({
+      next: (response) => {
+        this.albaranes = Array.isArray(response) ? response : [];
+        this.isLoadingDetails = false;
+        this.isLoadingAlbaranes = false;
+        this.pageAlbaranes = 0;
+      }, error: (err) => {
+        this.albaranes = [];
+        this.albaranesDisabled = false;
+        this.albaranError = err.error.error ?? err.error;
+        this.isLoadingDetails = false;
+        this.isLoadingAlbaranes = false;
+        this.pageAlbaranes = 0;
+      }
+    });
+  }
+  pageAlbaranes = 0;
+  get paginatedAlbaranes(): any[] {if (!this.albaranes || this.albaranes.length === 0) return []; const start = this.pageAlbaranes * this.pageSize; return this.albaranes.slice(start, start + this.pageSize);}
+  get totalPagesAlbaranes(): number {return Math.max(1, Math.ceil((this.albaranes?.length ?? 0) / this.pageSize));}
+  prevPageAlbaranes(): void {if (this.pageAlbaranes > 0) this.pageAlbaranes--;}
+  nextPageAlbaranes(): void {if (this.pageAlbaranes < this.totalPagesAlbaranes - 1) this.pageAlbaranes++;}
+  goToPageAlbaranes(event: any): void { const inputPage = Number(event.target.value); 
+    if (inputPage >= 1 && inputPage <= this.totalPagesAlbaranes) {this.pageAlbaranes = inputPage - 1;}
+  }
+
+  fetchApplicacionesDetails(facnum: number) {
+    this.limpiarMEssages();
+    this.isLoadingDetails = true;
+    this.http.get<any>(`${environment.backendUrl}/api/fde/${this.entcod}/${this.eje}/${facnum}`).subscribe({
+      next: (response) => {
+        this.apalicaciones = response.map((item: any) => {
+          if (item.FDEDIF !== undefined && item.FDEDIF !== null && item.FDEDIF !== '') {
+            let value = String(item.FDEDIF)
+              .replace(/[^\d,.-]/g, '')
+              .replace(',', '.');
+            const num = parseFloat(value);
+            item.FDEDIF = isNaN(num) ? 0 : num;
+          } else {
+            item.FDEDIF = 0;
+          }
+          return item;
+        });
+        this.isLoadingDetails = false;
+        this.pageAplicaiones = 0;
+      },
+
+      error: (err) => {
+        this.apalicaciones = [];
+        this.isLoadingDetails = false;
+        this.pageAplicaiones = 0;
+        this.moreInfoMessageError = err.error.error ?? err.error;
+      }
+    });
+  }
+  pageAplicaiones = 0;
+  get paginatedApiciones(): any[] {if (!this.apalicaciones || this.apalicaciones.length === 0) return []; const start = this.pageAplicaiones * this.pageSize; return this.apalicaciones.slice(start, start + this.pageSize);}
+  get totalPagesAplicaciones(): number {return Math.max(1, Math.ceil((this.apalicaciones?.length ?? 0) / this.pageSize));}
+  prevPageAplicaiones(): void {if (this.pageAplicaiones > 0) this.pageAplicaiones--;}
+  nextPageAplicaciones(): void {if (this.pageAplicaiones < this.totalPagesAplicaciones - 1) this.pageAplicaiones++;}
+  goToPageAplicaciones(event: any): void { const inputPage = Number(event.target.value); 
+    if (inputPage >= 1 && inputPage <= this.totalPagesAplicaciones) {this.pageAplicaiones = inputPage - 1;}
+  }
+
+  descuentosError: string = '';
+  fetchDescuentosDetails(facnum: number) {
+    this.isLoadingDetails = true;
+    this.http.get<any>(`${environment.backendUrl}/api/fdt/${this.entcod}/${this.eje}/${facnum}`).subscribe({
+      next: (response) => {
+        this.descuentos = response;
+        this.isLoadingDetails = false;
+        this.pageDescuentos = 0;
+      }, error: (err) => {
+        this.descuentos = [];
+        this.descuentosError = err.error.error ?? err.error;
+        this.isLoadingDetails = false;
+        this.pageDescuentos = 0;
+      }
+    });
+  }
+  pageDescuentos = 0;
+  get paginatedDescuentos(): any[] {if (!this.descuentos || this.descuentos.length === 0) return []; const start = this.pageDescuentos * this.pageSize; return this.descuentos.slice(start, start + this.pageSize);}
+  get totalPagesDescuentos(): number {return Math.max(1, Math.ceil((this.descuentos?.length ?? 0) / this.pageSize));}
+  prevPageDescuentos(): void {if (this.pageDescuentos > 0) this.pageDescuentos--;}
+  nextPageDescuentos(): void {if (this.pageDescuentos < this.totalPagesDescuentos - 1) this.pageDescuentos++;}
+  goToPageDescuentos(event: any): void { const inputPage = Number(event.target.value); 
+    if (inputPage >= 1 && inputPage <= this.totalPagesDescuentos) {this.pageDescuentos = inputPage - 1;}
+  }
+
+  formatPrice(value: number | null): string {
+    return this.currencyPipe.transform(
+      value ?? 0,
+      'EUR',
+      'symbol',
+      '1.2-2',
+      'es-ES'
+    ) ?? '';
+  }
 
   //misc 
   limpiarMEssages() {
     this.mainFacturaSuccess = '';
     this.mainFacturaError = '';
+    this.descuentosError = '';
+    this.moreInfoMessageError = '';
+    this.albaranError = '';
+    this.moreInfoMessageError = '';
+    this.facturaDetailsError = '';
+    this.facturaDetailsSuccess = '';
   }
 }

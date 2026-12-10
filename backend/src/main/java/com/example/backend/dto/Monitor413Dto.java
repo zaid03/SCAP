@@ -24,6 +24,10 @@ public record Monitor413Dto(
     String concpr, 
     String conccr,
     String facfpg,
+    String facopg,
+    String factpg,
+    String facobs,
+    Integer facoct,
     TerDto ter
 ) {
     public record TerDto(

@@ -65,6 +65,10 @@ public class Monitor413Search {
             fac.getCONCPR(),
             fac.getCONCCR(),
             fac.getFACFPG(),
+            fac.getFACOPG(),
+            fac.getFACTPG(),
+            fac.getFACOBS(),
+            fac.getFACOCT(),
             fac.getTer() == null ? null : new TerDto(
                 fac.getTer().getTERNOM(),
                 fac.getTer().getTERNIF()
