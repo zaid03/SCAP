@@ -22,6 +22,7 @@ import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.RestController;
 
+import com.example.backend.dto.Monitor413Dto;
 import com.example.backend.dto.CuentaBancaria;
 import com.example.backend.dto.FacWithTerProjection;
 import com.example.backend.dto.FacturaInsertDto;
@@ -31,10 +32,9 @@ import com.example.backend.service.FacContabilizacionSpecification;
 import com.example.backend.service.FacturaInsertService;
 import com.example.backend.service.FacturaSearch;
 import com.example.backend.service.SicalService;
+import com.example.backend.service.Monitor413Search;
 import com.example.backend.sqlserver2.model.Fac;
 import com.example.backend.sqlserver2.model.FacId;
-import com.example.backend.sqlserver2.model.Fde;
-import com.example.backend.sqlserver2.model.Fdt;
 import com.example.backend.sqlserver2.model.Ter;
 import com.example.backend.sqlserver2.model.TerId;
 import com.example.backend.sqlserver2.repository.FacRepository;
@@ -59,6 +59,8 @@ public class FacController {
     private SicalService sicalService;
     @Autowired
     private TerRepository terRepository;
+    @Autowired
+    private Monitor413Search monitor413Search;
 
     private static final String SIN_RESULTADO = "Sin resultado";
     private static final String ERROR = "Error :";
@@ -368,6 +370,53 @@ public class FacController {
             fdtRepository.deleteByENTAndEJEAndFACNUM(payload.ENT(), payload.EJE(), payload.FACNUM());
             facRepository.deleteById(id);
             return ResponseEntity.noContent().build();
+        } catch (DataAccessException ex) {
+            return ResponseEntity.status(HttpStatus.BAD_REQUEST).body(ERROR + ex.getMostSpecificCause().getMessage());
+        }
+    }
+
+    //selecting for 413
+    @GetMapping("/filter-413")
+    public ResponseEntity<?> filterFacturas(
+        @RequestParam Integer ent,
+        @RequestParam String eje,
+        @RequestParam String cge,
+        @RequestParam(required = false) String main_search,
+        @RequestParam(required = false) String fechaTipo,
+        @DateTimeFormat(iso = DateTimeFormat.ISO.DATE_TIME) @RequestParam(required = false) LocalDateTime fromDate,
+        @DateTimeFormat(iso = DateTimeFormat.ISO.DATE_TIME) @RequestParam(required = false) LocalDateTime toDate,
+        @RequestParam(defaultValue = "0") int page,
+        @RequestParam(defaultValue = "20") int size,
+        @RequestParam(required = false) String sort,
+        @RequestParam(defaultValue = "asc") String direction
+    ) {
+        try {
+            List<Monitor413Dto> facturas = monitor413Search.monitorSearch(ent, eje, cge, main_search, fechaTipo, fromDate, toDate, page, size, sort, direction);
+            if (facturas.isEmpty()) {
+                return ResponseEntity.status(HttpStatus.NOT_FOUND).body(SIN_RESULTADO);
+            }
+
+            return ResponseEntity.ok(facturas);
+        } catch (DataAccessException ex) {
+            return ResponseEntity.status(HttpStatus.BAD_REQUEST).body(ERROR + ex.getMostSpecificCause().getMessage());
+        }
+    }
+
+    //counting for 413
+    @GetMapping("/count-413")
+    public ResponseEntity<?> countFacturas(
+        @RequestParam Integer ent,
+        @RequestParam String eje,
+        @RequestParam String cge,
+        @RequestParam(required = false) String main_search,
+        @RequestParam(required = false) String fechaTipo,
+        @DateTimeFormat(iso = DateTimeFormat.ISO.DATE_TIME) @RequestParam(required = false) LocalDateTime fromDate,
+        @DateTimeFormat(iso = DateTimeFormat.ISO.DATE_TIME) @RequestParam(required = false) LocalDateTime toDate
+    ) {
+        try {
+            long count = monitor413Search.countFacturas(ent, eje, cge, main_search, fechaTipo, fromDate, toDate);
+
+            return ResponseEntity.ok(count);
         } catch (DataAccessException ex) {
             return ResponseEntity.status(HttpStatus.BAD_REQUEST).body(ERROR + ex.getMostSpecificCause().getMessage());
         }

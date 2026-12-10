@@ -3,6 +3,10 @@ package com.example.backend.sqlserver2.repository;
 import java.util.List;
 import java.util.Optional;
 
+import org.springframework.data.domain.Pageable;
+import org.springframework.data.domain.Page;
+import org.springframework.data.jpa.domain.Specification;
+import org.springframework.data.jpa.repository.EntityGraph;
 import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.data.jpa.repository.JpaSpecificationExecutor;
 import org.springframework.data.jpa.repository.Query;
@@ -31,4 +35,10 @@ public interface FacRepository extends JpaRepository<Fac, FacId>, JpaSpecificati
 
     //needed for cargar facturas 
     List<Fac> findByENTAndEJEAndTERCOD(Integer ent, String eje, Integer tercod);
+
+    //fetch for 413
+    @Override
+    @EntityGraph(attributePaths = "ter")
+    Page<Fac> findAll(Specification<Fac> spec, Pageable pageable);
+    Integer countByENT(Integer ent);
 }
