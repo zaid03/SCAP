@@ -73,17 +73,17 @@ export class MonitorDe413Component {
 
   //main table functions
   fetchFacturas() {
-    let params = `ent=${this.entcod}&eje=${this.eje}&cge=${this.centroGestor}&page=${this.page}`;
+    let params = `ent=${this.entcod}&eje=${this.eje}&cge=${this.centroGestor}`;
 
     if (this.isSearching) {
       if (this.main_search) params += `&main_search=${encodeURIComponent(this.main_search)}`;
       if (this.fechaTipo) {
         if (this.fechaTipo) params += `&fechaTipo=${encodeURIComponent(this.fechaTipo)}`;
         if (this.fromDate) {
-          params += `&fromDate=${encodeURIComponent(this.fromDate)}`;
+          params += `&fromDate=${this.fromDate}T00:00:00`;
         }
         if (this.toDate) {
-          params += `&toDate=${encodeURIComponent(this.toDate)}`;
+          params += `&toDate=${this.toDate}T00:00:00}`;
         }
       }
     }
@@ -91,6 +91,7 @@ export class MonitorDe413Component {
       params += `&sort=${encodeURIComponent(this.sortColumn)}`;
       params += `&direction=${this.sortDirection}`;
     }
+    params += `&page=${this.page}`;
     let url = `${environment.backendUrl}/api/fac/filter-413?${params}`;
 
     this.isLoading = true;
@@ -110,16 +111,16 @@ export class MonitorDe413Component {
   fetchItemsAmount() {
     let params = `ent=${this.entcod}&eje=${this.eje}&cge=${this.centroGestor}`;
 
-    if (this.main_search) {
+    if (this.isSearching) {
       if (this.main_search) params += `&main_search=${encodeURIComponent(this.main_search)}`;
-    }
-    if (this.fechaTipo) {
-      if (this.fechaTipo) params += `&fechaTipo=${encodeURIComponent(this.fechaTipo)}`;
-      if (this.fromDate) {
-        params += `&fromDate=${encodeURIComponent(this.fromDate)}`;
-      }
-      if (this.toDate) {
-        params += `&toDate=${encodeURIComponent(this.toDate)}`;
+      if (this.fechaTipo) {
+        if (this.fechaTipo) params += `&fechaTipo=${encodeURIComponent(this.fechaTipo)}`;
+        if (this.fromDate) {
+          params += `&fromDate=${this.fromDate}T00:00:00`;
+        }
+        if (this.toDate) {
+          params += `&toDate=${this.toDate}T00:00:00}`;
+        }
       }
     }
 
@@ -162,7 +163,7 @@ export class MonitorDe413Component {
   fromDate: string = '';
   toDate: string = '';
   searchFactura() {
-    const hasFilters = this.main_search.trim() !== '';
+    const hasFilters = this.main_search.trim() !== '' || this.fechaTipo.trim() !== '' || this.fromDate.trim() !== '' || this.toDate.trim() !== '';
 
     this.isSearching = hasFilters;
     this.page = 0;
@@ -231,6 +232,7 @@ export class MonitorDe413Component {
   };
 
   totalRowCount: number = 0;
+
 
   //misc 
   limpiarMEssages() {
