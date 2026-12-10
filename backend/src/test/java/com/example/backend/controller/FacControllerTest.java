@@ -38,13 +38,12 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
 import com.example.backend.config.TestExceptionHandler;
 import com.example.backend.config.TestSecurityConfig;
 import com.example.backend.dto.FacWithTerProjection;
+import com.example.backend.dto.Monitor413Dto;
 import com.example.backend.service.FacturaInsertService;
 import com.example.backend.service.FacturaSearch;
+import com.example.backend.service.Monitor413Search;
 import com.example.backend.sqlserver2.model.Fac;
 import com.example.backend.sqlserver2.model.FacId;
-import com.example.backend.sqlserver2.model.Fde;
-import com.example.backend.sqlserver2.model.Gbs;
-import com.example.backend.sqlserver2.model.GbsId;
 import com.example.backend.sqlserver2.model.Ter;
 import com.example.backend.sqlserver2.model.TerId;
 import com.example.backend.sqlserver2.repository.FacRepository;
@@ -90,6 +89,10 @@ public class FacControllerTest {
 
     @MockitoBean
     private FacturaSearch facturaSearch;
+
+    @MockitoBean
+    private Monitor413Search monitor413Search;
+
         @MockitoBean
     private SicalService sicalService;
 
@@ -1020,5 +1023,131 @@ public class FacControllerTest {
 
         verifyNoInteractions(fdeRepository, fdtRepository);
         verify(facRepository, never()).deleteById(any(FacId.class));
+    }
+
+    @Test
+    void filterFacturas_returnsResultsAndPassesFiltersAndPaging() throws Exception {
+        LocalDateTime fromDate = LocalDateTime.of(2026, 1, 1, 0, 0);
+        LocalDateTime toDate = LocalDateTime.of(2026, 1, 31, 23, 59);
+        Monitor413Dto factura = new Monitor413Dto(
+            555,
+            null,
+            null,
+            "T",
+            2025,
+            12,
+            "INV-555",
+            42,
+            7,
+            null,
+            "C1",
+            "Description",
+            null,
+            100.0,
+            60.0,
+            40.0,
+            0.0,
+            null,
+            null,
+            null,
+            null,
+            new Monitor413Dto.TerDto("Proveedor", "NIF-42")
+        );
+        when(monitor413Search.monitorSearch(
+            1, "2026", "C1", "Proveedor", "registro",
+            fromDate, toDate, 2, 50, "facnum", "desc"
+        )).thenReturn(List.of(factura));
+
+        mockMvc.perform(get("/api/fac/filter-413")
+                .param("ent", "1")
+                .param("eje", "2026")
+                .param("cge", "C1")
+                .param("main_search", "Proveedor")
+                .param("fechaTipo", "registro")
+                .param("fromDate", "2026-01-01T00:00:00")
+                .param("toDate", "2026-01-31T23:59:00")
+                .param("page", "2")
+                .param("size", "50")
+                .param("sort", "facnum")
+                .param("direction", "desc"))
+            .andExpect(status().isOk())
+            .andExpect(jsonPath("$", hasSize(1)))
+            .andExpect(jsonPath("$[0].facnum").value(555))
+            .andExpect(jsonPath("$[0].facdoc").value("INV-555"))
+            .andExpect(jsonPath("$[0].ter.ternom").value("Proveedor"))
+            .andExpect(jsonPath("$[0].ter.ternif").value("NIF-42"));
+
+        verify(monitor413Search).monitorSearch(
+            1, "2026", "C1", "Proveedor", "registro",
+            fromDate, toDate, 2, 50, "facnum", "desc"
+        );
+    }
+
+    @Test
+    void filterFacturas_returnsNotFoundWhenNoResults() throws Exception {
+        when(monitor413Search.monitorSearch(
+            1, "2026", "C1", null, null, null, null,
+            0, 20, null, "asc"
+        )).thenReturn(List.of());
+
+        mockMvc.perform(get("/api/fac/filter-413")
+                .param("ent", "1")
+                .param("eje", "2026")
+                .param("cge", "C1"))
+            .andExpect(status().isNotFound())
+            .andExpect(content().string("Sin resultado"));
+    }
+
+    @Test
+    void filterFacturas_returnsBadRequestOnDataAccessException() throws Exception {
+        when(monitor413Search.monitorSearch(
+            1, "2026", "C1", null, null, null, null,
+            0, 20, null, "asc"
+        )).thenThrow(new DataAccessResourceFailureException("DB down"));
+
+        mockMvc.perform(get("/api/fac/filter-413")
+                .param("ent", "1")
+                .param("eje", "2026")
+                .param("cge", "C1"))
+            .andExpect(status().isBadRequest())
+            .andExpect(content().string(containsString("Error :")));
+    }
+
+    @Test
+    void countFacturas_returnsCountAndPassesFilters() throws Exception {
+        LocalDateTime fromDate = LocalDateTime.of(2026, 1, 1, 0, 0);
+        LocalDateTime toDate = LocalDateTime.of(2026, 1, 31, 23, 59);
+        when(monitor413Search.countFacturas(
+            1, "2026", "C1", "Proveedor", "factura", fromDate, toDate
+        )).thenReturn(37L);
+
+        mockMvc.perform(get("/api/fac/count-413")
+                .param("ent", "1")
+                .param("eje", "2026")
+                .param("cge", "C1")
+                .param("main_search", "Proveedor")
+                .param("fechaTipo", "factura")
+                .param("fromDate", "2026-01-01T00:00:00")
+                .param("toDate", "2026-01-31T23:59:00"))
+            .andExpect(status().isOk())
+            .andExpect(content().string("37"));
+
+        verify(monitor413Search).countFacturas(
+            1, "2026", "C1", "Proveedor", "factura", fromDate, toDate
+        );
+    }
+
+    @Test
+    void countFacturas_returnsBadRequestOnDataAccessException() throws Exception {
+        when(monitor413Search.countFacturas(
+            1, "2026", "C1", null, null, null, null
+        )).thenThrow(new DataAccessResourceFailureException("DB down"));
+
+        mockMvc.perform(get("/api/fac/count-413")
+                .param("ent", "1")
+                .param("eje", "2026")
+                .param("cge", "C1"))
+            .andExpect(status().isBadRequest())
+            .andExpect(content().string(containsString("Error :")));
     }
 }
