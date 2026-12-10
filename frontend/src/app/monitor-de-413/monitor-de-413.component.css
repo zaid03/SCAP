@@ -2,12 +2,11 @@
 .search-container { gap: 20px;}
 .search-form { gap: 20px; }
 .more-search-options { display: flex; align-items: center; gap: 10px; }
-.more-search-options select,
-.right-search input[type="date"],
-.search-chunk input[type="date"] { padding: 4px 6px; border-radius: 20px; border: 1px solid #bbb; color: #25176b; font-size: 15px; transition: border 0.2s, box-shadow 0.2s; outline: none; box-shadow: 0 1px 4px rgba(56,36,155,0.04); }
-.more-search-options select:focus,
-.more-search-options input[type="date"]:focus { outline: none; }
-.successBtn { margin-top: 5px; }
+.select-style {height: 28px; color: #25176b;}
 .input-style[type="date"] {color: #25176b;}
 .input-style[type="date"]:focus { outline: none; }
 /* search container and inputs */
+/* table style */
+.ft tbody td:nth-child(6),
+.ft tbody td:nth-child(7) { text-align: right; }
+/* table style */

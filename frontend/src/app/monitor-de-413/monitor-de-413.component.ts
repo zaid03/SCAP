@@ -231,8 +231,309 @@ export class MonitorDe413Component {
     this.resizingColIndex = null;
   };
 
-  totalRowCount: number = 0;
+  
+  formatDate = (v: any) => {
+    if (!v && v !== 0) return '';
+    const s = String(v);
+    const isoDate = s.match(/^(\d{4})-(\d{2})-(\d{2})/);
+    if (isoDate) return `${isoDate[3]}/${isoDate[2]}/${isoDate[1]}`;
 
+    const d = new Date(s);
+    return isNaN(d.getTime()) ? s : d.toLocaleDateString('es-ES');
+  };
+
+  formatCurrency = (value: any) => {
+    if (value === null || value === undefined || value === '') return '';
+    return new Intl.NumberFormat('es-ES', {
+      style: 'currency',
+      currency: 'EUR',
+      minimumFractionDigits: 2
+    }).format(Number(value));
+  };
+
+  private parseMoney(value: any): number {
+    if (value === null || value === undefined || value === '') return 0;
+    if (typeof value === 'number') return value;
+
+    let stringValue = String(value).trim();
+    const isParenthesizedNegative = /^\(.*\)$/.test(stringValue);
+
+    if (isParenthesizedNegative) {
+      stringValue = stringValue.replace(/[()]/g, '');
+    }
+
+    stringValue = stringValue
+      .replace(/\u00A0/g, ' ')
+      .replace(/[^\d.,-]/g, '');
+
+    if (stringValue.includes(',')) {
+      stringValue = stringValue.replace(/\./g, '').replace(',', '.');
+    }
+
+    const numberValue = parseFloat(stringValue);
+    if (isNaN(numberValue)) return 0;
+
+    return isParenthesizedNegative ? -numberValue : numberValue;
+  }
+
+  private applyExcelCurrencyFormat(
+    worksheet: XLSX.WorkSheet,
+    rowCount: number
+  ): void {
+    const currencyFormat = '#,##0.00 [$€-es-ES]';
+    const currencyColumns = [5, 6];
+
+    for (let rowIndex = 2; rowIndex < rowCount + 2; rowIndex++) {
+      for (const columnIndex of currencyColumns) {
+        const cellAddress = XLSX.utils.encode_cell({
+          r: rowIndex,
+          c: columnIndex
+        });
+        const cell = worksheet[cellAddress];
+
+        if (!cell) continue;
+
+        cell.v = this.parseMoney(cell.v);
+        cell.t = 'n';
+        cell.z = currencyFormat;
+      }
+    }
+  }
+
+  private buildPdfRows(rows: any[]): any[] {
+    return rows.map(row => ({
+      facnum: row.facnum ?? '',
+      tercod: row.tercod ?? '',
+      ternom: row.ter?.ternom ?? '',
+      ternif: row.ter?.ternif ?? '',
+      facfre: this.formatDate(row.facfre) ?? '',
+      facimp: this.formatCurrency(row.facimp) ?? '',
+      facdto: this.formatCurrency(row.facdto) ?? '',
+      facdoc: row.facdoc ?? '',
+      facann: row.facann ?? '',
+      facfac: row.facfac ?? '',
+      facdat: this.formatDate(row.facdat) ?? '',
+      concod: row.concod ?? '',
+      factxt: row.factxt ?? '',
+      facado: row.facado ?? '',
+      facfco: this.formatDate(row.facfco) ?? ''
+    }));
+  }
+
+  fetchExportPage(page: number, pageSize: number): Promise<any[]> {
+    let params = `ent=${this.entcod}&eje=${this.eje}&cge=${this.centroGestor}`;
+
+    if (this.isSearching) {
+      if (this.main_search) params += `&main_search=${encodeURIComponent(this.main_search)}`;
+      if (this.fechaTipo) {
+        if (this.fechaTipo) params += `&fechaTipo=${encodeURIComponent(this.fechaTipo)}`;
+        if (this.fromDate) {
+          params += `&fromDate=${this.fromDate}T00:00:00`;
+        }
+        if (this.toDate) {
+          params += `&toDate=${this.toDate}T00:00:00}`;
+        }
+      }
+    }
+    if (this.sortColumn) {
+      params += `&sort=${encodeURIComponent(this.sortColumn)}`;
+      params += `&direction=${this.sortDirection}`;
+    }
+    params += `&page=${this.page}`;
+    let url = `${environment.backendUrl}/api/fac/filter-413?${params}`;
+
+    return new Promise((resolve, reject) => {
+      this.http.get<any[]>(url).subscribe({
+        next: resolve,
+        error: reject
+      });
+    });
+  }
+
+  totalRowCount: number = 0;
+  async downloadPdf(): Promise<void> {
+    this.limpiarMEssages();
+    if (!this.totalRowCount) {
+      this.mainFacturaError = 'No hay datos para exportar.';
+      return;
+    }
+    const doc = new jsPDF({
+      orientation: 'landscape',
+      unit: 'mm',
+      format: 'a4'
+    });
+
+    const columns = [
+      { header: 'Número Registro', dataKey: 'facnum' },
+      { header: 'Código Prov', dataKey: 'tercod' },
+      { header: 'Nombre Proveedor', dataKey: 'ternom' },
+      { header: 'NIF Prov', dataKey: 'ternif'},
+      { header: 'F.Registro', dataKey: 'facfre' },
+      { header: 'Importe', dataKey: 'facimp' },
+      { header: 'Descuentos', dataKey: 'facdto' },
+      { header: 'Núm. Factura', dataKey: 'facdoc' },
+      { header: 'Año', dataKey: 'facann' },
+      { header: 'R.C.F', dataKey: 'facfac' },
+      { header: 'F.Factura', dataKey: 'facdat' },
+      { header: 'Contrato AD', dataKey: 'concod' },
+      { header: 'Descripción', dataKey: 'factxt' },
+      { header: 'Op. Contable', dataKey: 'facado' },
+      { header: 'F.contable', dataKey: 'facfco' },
+    ];
+
+    const exportPageSize = 2000;
+    const totalExportPages = Math.ceil(this.totalRowCount / exportPageSize);
+
+    for (let page = 0; page < totalExportPages; page++) {
+      const rows = await this.fetchExportPage(page, exportPageSize);
+
+      if (!rows.length) continue;
+
+      const tableWidth = 270;
+      const sideMargin = (doc.internal.pageSize.getWidth() - tableWidth) / 2;
+
+      autoTable(doc, {
+        startY: page === 0 ? 20 : undefined,
+        columns,
+        body: this.buildPdfRows(rows)
+          .map(row =>
+            columns.map(column =>
+              row[column.dataKey as keyof typeof row] ?? ''
+            )
+          ),
+        styles: { font: 'helvetica', fontSize: 8 },
+        tableWidth,
+        margin: { left: sideMargin, right: sideMargin },
+        headStyles: {
+          fillColor: [240, 240, 240],
+          textColor: [33, 53, 71],
+          fontStyle: 'bold',
+          halign: 'center'
+        },
+        didParseCell: (data) => {
+        if (data.section === 'body' && [5, 6].includes(data.column.index)) {
+          data.cell.styles.halign = 'right';
+        }
+      },
+        showHead: 'everyPage',
+        didDrawPage: () => {
+          doc.setFontSize(10);
+        }
+      });
+    }
+
+    doc.save('Monitor_de_413.pdf');
+  }
+
+  async downloadExcel(): Promise<void> {
+    this.limpiarMEssages();
+
+    if (!this.totalRowCount) {
+      this.mainFacturaError = 'No hay datos para exportar.';
+      return;
+    }
+
+    const exportPageSize = 2000;
+    const totalExportPages = Math.ceil(
+      this.totalRowCount / exportPageSize
+    );
+
+    const headers = [
+      'Número Registro',
+      'Código Prov',
+      'Nombre Proveedor',
+      'NIF Prov',
+      'F.Registro',
+      'Importe',
+      'Descuentos',
+      'Núm. Factura',
+      'Año',
+      'R.C.F',
+      'F.Factura',
+      'Contrato AD',
+      'Descripción',
+      'Op. Contable',
+      'F.contable'
+    ];
+
+    const exportRows: any[][] = [];
+
+    for (let page = 0; page < totalExportPages; page++) {
+      const rows = await this.fetchExportPage(page, exportPageSize);
+
+      for (const row of rows) {
+        exportRows.push([
+          row.facnum == null ? '' : String(row.facnum),
+          row.tercod == null ? '' : String(row.tercod),
+          row.ter?.ternom ?? '',
+          row.ter?.ternif ?? '',
+          this.formatDate(row.facfre) ?? '',
+          this.parseMoney(row.facimp) ?? '',
+          this.parseMoney(row.facdto) ?? '',
+          row.facdoc ?? '',
+          row.facann == null ? '' : String(row.facann),
+          row.facfac == null ? '' : String(row.facfac),
+          this.formatDate(row.facdat) ?? '',
+          row.concod == null ? '' : String(row.concod),
+          row.factxt ?? '',
+          row.facado ?? '',
+          this.formatDate(row.facfco) ?? ''
+        ]);
+      }
+    }
+
+    if (!exportRows.length) {
+      this.mainFacturaError = 'No hay datos para exportar.';
+      return;
+    }
+
+    const worksheet = XLSX.utils.aoa_to_sheet([
+      ['Listado de monitor de 413'],
+      headers,
+      ...exportRows
+    ]);
+
+    worksheet['!merges'] = [
+      { s: { r: 0, c: 0 }, e: { r: 0, c: 3 } }
+    ];
+
+    this.applyExcelCurrencyFormat(worksheet, exportRows.length);
+    worksheet['!cols'] = [
+      { wch: 8 },
+      { wch: 12 },
+      { wch: 45 },
+      { wch: 20 },
+      { wch: 10 },
+      { wch: 10 },
+      { wch: 10 },
+      { wch: 20 },
+      { wch: 8 },
+      { wch: 10 },
+      { wch: 20 },
+      { wch: 10 },
+      { wch: 90 },
+      { wch: 20 },
+      { wch: 20 }
+    ];
+
+    const workbook = XLSX.utils.book_new();
+    XLSX.utils.book_append_sheet(workbook, worksheet, 'Facturas');
+
+    const buffer = XLSX.write(workbook, {
+      bookType: 'xlsx',
+      type: 'array',
+      cellStyles: true
+    });
+
+    saveAs(
+      new Blob([buffer], {
+        type: 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet'
+      }),
+      'monitor_de_413.xlsx'
+    );
+  }
+
+  
 
   //misc 
   limpiarMEssages() {
