@@ -750,7 +750,10 @@ export class MonitorDe413Component {
     this.OpContableErrores = [];
     this.buscarOpGrid = false;
 
-    if (selectedFacturas.length === 0) return;
+    if (selectedFacturas.length === 0) {
+      this.mainFacturaError = 'Debes seleccionar al menos una factura.';
+      return;
+    }
 
     this.isBuscar = true;
     let pendingRequests = selectedFacturas.length;
@@ -788,7 +791,7 @@ export class MonitorDe413Component {
           if (numOpeDefinitiva == null || numOpeDefinitiva === '') {
             this.OpContableErrores.push({
               type: 'error',
-              message: `factura : ${element.facnum} : error: Operación sin resultado`
+              message: `factura : ${element.facnum} : error: Factura no esta contabilizada`
             });
             finishRequest();
             return;
