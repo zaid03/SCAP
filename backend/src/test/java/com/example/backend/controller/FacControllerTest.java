@@ -6,6 +6,7 @@ import java.util.List;
 import java.util.Map;
 import java.util.Optional;
 
+import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.hamcrest.Matchers.containsString;
 import static org.hamcrest.Matchers.hasSize;
 import static org.hamcrest.Matchers.is;
@@ -1153,5 +1154,83 @@ public class FacControllerTest {
                 .param("cge", "C1"))
             .andExpect(status().isBadRequest())
             .andExpect(content().string(containsString("Error :")));
+    }
+
+    @Test
+    void contable413_updatesFacturaAndReturnsNoContent() throws Exception {
+        LocalDateTime fechaContable = LocalDateTime.of(2026, 12, 11, 10, 30);
+        FacId id = new FacId(1, "2026", 123);
+        Fac factura = new Fac();
+        when(facRepository.findById(id)).thenReturn(Optional.of(factura));
+
+        mockMvc.perform(patch("/api/fac/contable-413")
+                .contentType(MediaType.APPLICATION_JSON)
+                .content(objectMapper.writeValueAsString(Map.of(
+                    "ENT", 1,
+                    "EJE", "2026",
+                    "FACNUM", 123,
+                    "FACADO", "OP-456",
+                    "FACFCO", fechaContable.toString()
+                ))))
+            .andExpect(status().isNoContent());
+
+        assertEquals("OP-456", factura.getFACADO());
+        assertEquals(fechaContable, factura.getFACFCO());
+        verify(facRepository).save(factura);
+    }
+
+    @Test
+    void contable413_returnsBadRequestWhenRequiredFieldIsMissing() throws Exception {
+        mockMvc.perform(patch("/api/fac/contable-413")
+                .contentType(MediaType.APPLICATION_JSON)
+                .content(objectMapper.writeValueAsString(Map.of(
+                    "ENT", 1,
+                    "EJE", "2026",
+                    "FACNUM", 123,
+                    "FACADO", "OP-456"
+                ))))
+            .andExpect(status().isBadRequest())
+            .andExpect(content().string("Falta un dato obligatorio"));
+
+        verifyNoInteractions(facRepository);
+    }
+
+    @Test
+    void contable413_returnsNotFoundWhenFacturaDoesNotExist() throws Exception {
+        FacId id = new FacId(1, "2026", 123);
+        when(facRepository.findById(id)).thenReturn(Optional.empty());
+
+        mockMvc.perform(patch("/api/fac/contable-413")
+                .contentType(MediaType.APPLICATION_JSON)
+                .content(contable413Payload()))
+            .andExpect(status().isNotFound())
+            .andExpect(content().string("Sin resultado"));
+
+        verify(facRepository, never()).save(any(Fac.class));
+    }
+
+    @Test
+    void contable413_returnsBadRequestWhenRepositoryFails() throws Exception {
+        FacId id = new FacId(1, "2026", 123);
+        when(facRepository.findById(id))
+            .thenThrow(new DataAccessResourceFailureException("DB down"));
+
+        mockMvc.perform(patch("/api/fac/contable-413")
+                .contentType(MediaType.APPLICATION_JSON)
+                .content(contable413Payload()))
+            .andExpect(status().isBadRequest())
+            .andExpect(content().string(containsString("Error :")));
+
+        verify(facRepository, never()).save(any(Fac.class));
+    }
+
+    private String contable413Payload() throws Exception {
+        return objectMapper.writeValueAsString(Map.of(
+            "ENT", 1,
+            "EJE", "2026",
+            "FACNUM", 123,
+            "FACADO", "OP-456",
+            "FACFCO", "2026-12-11T10:30:00"
+        ));
     }
 }
