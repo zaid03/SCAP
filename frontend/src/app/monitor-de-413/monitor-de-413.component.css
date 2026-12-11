@@ -5,6 +5,7 @@
 .select-style {height: 28px; color: #25176b;}
 .input-style[type="date"] {color: #25176b;}
 .input-style[type="date"]:focus { outline: none; }
+.extra {margin: 10px; width: 100%; display: flex; flex-direction: column; align-items: center;}
 /* search container and inputs */
 /* table style */
 .ft tbody td:nth-child(6),

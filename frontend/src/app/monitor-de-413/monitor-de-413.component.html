@@ -68,8 +68,14 @@
                 </div>
             </div>
         </div>
-        <h1 class="successBtn">{{mainFacturaSuccess}}</h1>
-        <h1 class="errorBtn">{{mainFacturaError}}</h1>
+        <div class="extra">
+            <button 
+                class="purple-btn" 
+            >BUSCAR OP. CONTABLE</button>
+            <p class="p-style" *ngIf="selectedFacturasOp.length">{{selectedFacturasOp.length}} facturas seleccionadas</p>
+        </div>
+        <h1 class="successBtn" *ngIf="mainFacturaSuccess">{{mainFacturaSuccess}}</h1>
+        <h1 class="errorBtn" *ngIf="mainFacturaError">{{mainFacturaError}}</h1>
         <div class="main-list">
             <div *ngIf="isLoading" class="loading-message">
                 <div class="spinner"></div>
@@ -156,8 +162,13 @@
                     </tr>
                 </thead>
                 <tbody>
-                    <tr *ngFor="let f of facturas">
-                        <td style="cursor: pointer;" (click)="showDetails(f)">{{f.facnum}}</td>
+                    <tr 
+                        *ngFor="let f of facturas"
+                        (click)="selectFacturas(f)"
+                        [class.selected-row]="isFacturaSelected(f)"
+                        style="cursor: pointer;"
+                    >
+                        <td (click)="showDetails(f); $event.stopPropagation()">{{f.facnum}}</td>
                         <td>{{f.tercod}}</td>
                         <td>{{f.ter.ternom}}</td>
                         <td>{{f.ter.ternif}}</td>
@@ -201,12 +212,6 @@
                             class="red-btn" 
                             (click)="closeDetails()"
                         >✖</button>
-                    </div> 
-                    <h1 class="errorBtn" *ngIf="facturaDetailsError">{{ facturaDetailsError }}</h1>
-                    <h1 class="successBtn" *ngIf="facturaDetailsSuccess">{{ facturaDetailsSuccess }}</h1> 
-                    <div *ngIf="isUpdating" class="loading-message">
-                        <div class="spinner"></div>
-                        <span>actualizando</span>
                     </div> 
                     <div class="detail-container">
                         <table class="details-table">
@@ -429,11 +434,6 @@
                                 </td>
                             </tr>
                         </table>
-                    </div>
-                    <div class="btns">
-                        <button 
-                            class="purple-btn" 
-                        >BUSCAR OP. CONTABLE</button>
                     </div>
                     <div class="more-detail-container">
                         <div class="tabs" role="tablist" aria-label="Opciones de Albaranes">

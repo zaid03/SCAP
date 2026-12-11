@@ -163,6 +163,7 @@ export class MonitorDe413Component {
   fromDate: string = '';
   toDate: string = '';
   searchFactura() {
+    this.selectedFacturasOp = [];
     const hasFilters = this.main_search.trim() !== '' || this.fechaTipo.trim() !== '' || this.fromDate.trim() !== '' || this.toDate.trim() !== '';
 
     this.isSearching = hasFilters;
@@ -174,6 +175,8 @@ export class MonitorDe413Component {
 
   limpiarSearch() {
     this.limpiarMEssages();
+    this.selectedFacturasOp = [];
+    this.facturas = [];
     this.isSearching = false;
     this.main_search = '';
     this.fechaTipo = '';
@@ -557,11 +560,6 @@ export class MonitorDe413Component {
     return Math.round(pending * 100) / 100;
   }
 
-  facturaDetailsError: string = '';
-  facturaDetailsSuccess: string = '';
-  isUpdating: boolean = false;
-  
-
   //sub detail grid's functions
   detailView: 'Albaranes' | 'Contabilización' = 'Albaranes';
   albaranesOptio: 'albaranes' | 'aplicaciones' | 'descuentos' = 'albaranes';
@@ -699,6 +697,23 @@ export class MonitorDe413Component {
     ) ?? '';
   }
 
+  //fetching op contable
+  selectedFacturasOp: any = [];
+  selectFacturas(factura: any) {
+    if (this.selectedFacturasOp.includes(factura)) {
+      const index = this.selectedFacturasOp.indexOf(factura);
+      if(index !== -1) {
+        this.selectedFacturasOp.splice(index, 1);
+      }
+    } else {
+      this.selectedFacturasOp = [...this.selectedFacturasOp, factura];
+    }
+  }
+
+  isFacturaSelected(a: any): boolean {
+    return this.selectedFacturasOp.includes(a);
+  }
+
   //misc 
   limpiarMEssages() {
     this.mainFacturaSuccess = '';
@@ -706,8 +721,5 @@ export class MonitorDe413Component {
     this.descuentosError = '';
     this.moreInfoMessageError = '';
     this.albaranError = '';
-    this.moreInfoMessageError = '';
-    this.facturaDetailsError = '';
-    this.facturaDetailsSuccess = '';
   }
 }
