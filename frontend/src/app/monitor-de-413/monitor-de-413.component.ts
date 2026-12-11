@@ -41,6 +41,8 @@ export class MonitorDe413Component {
   eje: number | null = null;
   centroGestor: string = '';
   backupCge: string = '';
+  private WSent: string = '';
+  private WSorg: string = '';
   facturas: any[] = [];
   page = 0;
   totalPages: number = 0;
@@ -55,10 +57,14 @@ export class MonitorDe413Component {
     const entidad = sessionStorage.getItem('Entidad');
     const eje = sessionStorage.getItem('EJERCICIO');
     const cge = sessionStorage.getItem('CENTROGESTOR');
+    const entSession = sessionStorage.getItem('WSENT'); 
+    const orgSession = sessionStorage.getItem('WSORG');  
 
     if (cge){ const parsed = JSON.parse(cge); this.centroGestor = parsed.value; this.backupCge = this.centroGestor}
     if (entidad) {const parsed = JSON.parse(entidad); this.entcod = parsed.ENTCOD;}
     if (eje) {const parsed = JSON.parse(eje); this.eje = parsed.eje;}
+    if (entSession) {const parsed = JSON.parse(entSession); this.WSent = parsed.WSENT;}
+    if (orgSession) {const parsed = JSON.parse(orgSession); this.WSorg = parsed.WSORG;}
 
     if (!entidad || this.entcod === null || !eje || this.eje === null) {
       sessionStorage.clear();
@@ -698,7 +704,7 @@ export class MonitorDe413Component {
   }
 
   //fetching op contable
-  selectedFacturasOp: any = [];
+  selectedFacturasOp: any[] = [];
   selectFacturas(factura: any) {
     if (this.selectedFacturasOp.includes(factura)) {
       const index = this.selectedFacturasOp.indexOf(factura);
@@ -725,8 +731,114 @@ export class MonitorDe413Component {
     this.buscarOpGrid = false;
   }
 
+  isBuscar: boolean = false;
+  OpContableErrores: Array<{ type: 'success' | 'error'; message: string }> = [];
+
+  private getOperationErrorMessage(error: any): string {
+    const body = error?.error;
+    if (typeof body === 'string') return body;
+    if (body && typeof body === 'object') {
+      const message = body.message ?? body.error;
+      if (message) return String(message);
+      return JSON.stringify(body) ?? String(body);
+    }
+    return error?.message ?? String(error);
+  }
+
   launchOp() {
-    
+    const selectedFacturas = this.selectedFacturasOp;
+    this.OpContableErrores = [];
+    this.buscarOpGrid = false;
+
+    if (selectedFacturas.length === 0) return;
+
+    this.isBuscar = true;
+    let pendingRequests = selectedFacturas.length;
+    const finishRequest = () => {
+      pendingRequests--;
+      if (pendingRequests === 0) this.isBuscar = false;
+    };
+
+    selectedFacturas.forEach((element: any) => {
+      const factdc = element.factdc;
+      const facann = element.facann;
+      const facfac = element.facfac;
+      const payload: any = {
+        "org": this.WSorg,
+        "ent": this.WSent,
+        "eje": this.eje,
+        "usu": environment.sicalUsername,
+        "pwd": environment.sicalPassword,
+        "publicKey": environment.sicalPublicKey,
+        "tipoDocumento": 0,
+        "cge": this.centroGestor,
+        "situacionIgual": "08",
+        "estado": 0,
+        "getTipoRegistro": factdc,
+        "getAnnoRegistro": facann,
+        "getNumRegistro": facfac,
+        "indice": 0,
+        "numRegDev": 1
+      }
+
+      this.http.post<any[]>(`${environment.backendUrl}/api/facturas/consulta`, payload).subscribe({
+        next: (res) => {
+          const facturaConsultada = res?.[0];
+          const numOpeDefinitiva = facturaConsultada?.numOpeDefinitiva;
+          if (numOpeDefinitiva == null || numOpeDefinitiva === '') {
+            this.OpContableErrores.push({
+              type: 'error',
+              message: `factura : ${element.facnum} : error: Operación sin resultado`
+            });
+            finishRequest();
+            return;
+          }
+
+          const rawDate = String(facturaConsultada?.fecAprobacion ?? '').trim();
+          if (rawDate) {
+            const isoDate = /^\d{8}$/.test(rawDate) ? `${rawDate.slice(0, 4)}-${rawDate.slice(4, 6)}-${rawDate.slice(6, 8)}` : rawDate;
+            const facfco = /^\d{4}-\d{2}-\d{2}$/.test(isoDate) ? `${isoDate}T00:00:00` : isoDate || null;
+
+            const payloadFactura = {
+              "ENT": this.entcod,
+              "EJE": this.eje,
+              "FACNUM": element.facnum,
+              "FACADO": numOpeDefinitiva,
+              "FACFCO": facfco
+            }
+            this.http.patch(`${environment.backendUrl}/api/fac/contable-413`, payloadFactura).subscribe({
+              next: () => {
+                this.OpContableErrores.push({
+                  type: 'success',
+                  message: `factura: ${element.facnum}, Message: Op contable cambiado con exíto`
+                });
+                finishRequest();
+              },
+              error: (err) => {
+                this.OpContableErrores.push({
+                  type: 'error',
+                  message: `factura: ${element.facnum}, error: ${this.getOperationErrorMessage(err)}`
+                });
+                finishRequest();
+              }
+            });
+            return;
+          }
+
+          this.OpContableErrores.push({
+            type: 'error',
+            message: `factura : ${element.facnum} : error: Fecha de aprobación sin resultado`
+          });
+          finishRequest();
+        },error: (err) => {
+          this.OpContableErrores.push({
+            type: 'error',
+            message: `factura : ${element.facnum} : error: ${this.getOperationErrorMessage(err)}`
+          });
+          finishRequest();
+        }
+      });
+    });
   }
 
   //misc 
@@ -736,5 +848,6 @@ export class MonitorDe413Component {
     this.descuentosError = '';
     this.moreInfoMessageError = '';
     this.albaranError = '';
+    this.OpContableErrores = [];
   }
 }
