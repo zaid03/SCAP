@@ -43,3 +43,6 @@
 .app tbody td:nth-child(4) {width: 25%;}
 .alignment {justify-content: center;}
 /* sub detail grids */
+/* op Buscar grid */
+.askGrid .btns {justify-content: center;}
+/* op buscar grid */

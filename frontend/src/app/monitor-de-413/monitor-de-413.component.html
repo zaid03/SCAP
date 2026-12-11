@@ -71,6 +71,7 @@
         <div class="extra">
             <button 
                 class="purple-btn" 
+                (click)="openBuscarOp()"
             >BUSCAR OP. CONTABLE</button>
             <p class="p-style" *ngIf="selectedFacturasOp.length">{{selectedFacturasOp.length}} facturas seleccionadas</p>
         </div>
@@ -623,5 +624,14 @@
                 </div>
             </div>
         </div>
+    </div>
+</div>
+
+<div class="modal-backdrop" *ngIf="buscarOpGrid"></div>
+<div class="delete-confirm-modal askGrid" *ngIf="buscarOpGrid">
+    <p class="p-style">¿Quiere buscar la operación contable de las facturas seleccionadas?</p>
+    <div class="btns">
+        <button class="red-btn" (click)="closeBuscarOp()">No</button>
+        <button class="purple-btn" (click)="launchOp()">Sí</button>
     </div>
 </div>

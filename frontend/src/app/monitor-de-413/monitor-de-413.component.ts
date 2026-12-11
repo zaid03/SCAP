@@ -714,6 +714,21 @@ export class MonitorDe413Component {
     return this.selectedFacturasOp.includes(a);
   }
 
+  buscarOpGrid: boolean = false;
+  openBuscarOp() {
+    this.limpiarMEssages();
+    this.buscarOpGrid = true;
+  }
+
+  closeBuscarOp() {
+    this.limpiarMEssages();
+    this.buscarOpGrid = false;
+  }
+
+  launchOp() {
+    
+  }
+
   //misc 
   limpiarMEssages() {
     this.mainFacturaSuccess = '';
