@@ -73,6 +73,10 @@ class Monitor413SearchTest {
         assertEquals("CP", row.concpr());
         assertEquals("CC", row.conccr());
         assertEquals("PG", row.facfpg());
+        assertEquals("OPG", row.facopg());
+        assertEquals("TPG", row.factpg());
+        assertEquals("Observation", row.facobs());
+        assertEquals(15, row.facoct());
         assertEquals("Supplier", row.ter().ternom());
         assertEquals("NIF", row.ter().ternif());
 
@@ -139,8 +143,8 @@ class Monitor413SearchTest {
             Map.entry("facfre", "FACFRE"),
             Map.entry("facimp", "FACIMP"),
             Map.entry("facdto", "FACDTO"),
-            Map.entry("ter.ternom", "ter.TERNOM"),
-            Map.entry("ter.ternif", "ter.TERNIF")
+            Map.entry("ter_ternom", "ter_TERNOM"),
+            Map.entry("ter_ternif", "ter_TERNIF")
         );
         List<Pageable> pageables = new ArrayList<>();
         stubPageResult(List.of(), pageables);
@@ -239,6 +243,10 @@ class Monitor413SearchTest {
         factura.setCONCPR("CP");
         factura.setCONCCR("CC");
         factura.setFACFPG("PG");
+        factura.setFACOPG("OPG");
+        factura.setFACTPG("TPG");
+        factura.setFACOBS("Observation");
+        factura.setFACOCT(15);
 
         Ter ter = new Ter();
         ter.setTERNOM("Supplier");

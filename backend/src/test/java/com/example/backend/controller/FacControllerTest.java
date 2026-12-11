@@ -1051,6 +1051,10 @@ public class FacControllerTest {
             null,
             null,
             null,
+            "OPG",
+            "TPG",
+            "Observation",
+            15,
             new Monitor413Dto.TerDto("Proveedor", "NIF-42")
         );
         when(monitor413Search.monitorSearch(
