@@ -57,10 +57,14 @@ public class FacturaConsultaService {
             sb.append("</sec>");
             sb.append("<par>");
             if (req.getTipoRegistro() != null) sb.append("<tipoRegistro>").append(CryptoSical.encodeBase64(req.getTipoRegistro())).append("</tipoRegistro>");
+            if (req.getAnnoRegistro() != null) sb.append("<annoRegistro>").append(req.getAnnoRegistro()).append("</annoRegistro>");
+            if (req.getNumRegistro() != null) sb.append("<numRegistro>").append(req.getNumRegistro()).append("</numRegistro>");
             if (req.getTipoDocumento() != null) sb.append("<tipoDocumento>").append(req.getTipoDocumento()).append("</tipoDocumento>");
             if (req.getCge() != null) sb.append("<cge>").append(CryptoSical.encodeBase64(req.getCge())).append("</cge>");
             if (req.getSituacionIgual() != null) sb.append("<situacionIgual>").append(CryptoSical.encodeBase64(req.getSituacionIgual())).append("</situacionIgual>");
             if (req.getEstado() != null) sb.append("<estado>").append(CryptoSical.encodeBase64(req.getEstado())).append("</estado>");
+            if (req.getIndice() != null) sb.append("<indice>").append(req.getIndice()).append("</indice>");
+            if (req.getNumRegDev() != null) sb.append("<NumRegDev>").append(req.getNumRegDev()).append("</NumRegDev>");
             if (req.getTercero() != null) sb.append("<tercero>").append(CryptoSical.encodeBase64(req.getTercero())).append("</tercero>");
             if (req.getDocProveedor() != null) sb.append("<docProveedor>").append(CryptoSical.encodeBase64(req.getDocProveedor())).append("</docProveedor>");
             if (req.getFecRegDesde() != null) sb.append("<fecRegDesde>").append(formatDate(req.getFecRegDesde())).append("</fecRegDesde>");

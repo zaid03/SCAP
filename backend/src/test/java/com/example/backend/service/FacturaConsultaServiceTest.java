@@ -104,6 +104,8 @@ class FacturaConsultaServiceTest {
             assertTrue(result.contains("<org>ORG001</org>"));
             assertFalse(result.contains("tipoDocumento"));
             assertFalse(result.contains("<cge>"));
+            assertFalse(result.contains("<indice>"));
+            assertFalse(result.contains("<NumRegDev>"));
         }
     }
 
@@ -130,6 +132,8 @@ class FacturaConsultaServiceTest {
             assertTrue(result.contains("<tipoRegistro>" + Base64.getEncoder().encodeToString("F".getBytes(StandardCharsets.UTF_8)) + "</tipoRegistro>"));
             assertTrue(result.contains("<tipoDocumento>1</tipoDocumento>"));
             assertTrue(result.contains("<cge>" + Base64.getEncoder().encodeToString("CGE001".getBytes(StandardCharsets.UTF_8)) + "</cge>"));
+            assertTrue(result.contains("<indice>100</indice>"));
+            assertTrue(result.contains("<NumRegDev>50</NumRegDev>"));
             assertTrue(result.contains("<situacionIgual>" + Base64.getEncoder().encodeToString("1".getBytes(StandardCharsets.UTF_8)) + "</situacionIgual>"));
             assertTrue(result.contains("<estado>" + Base64.getEncoder().encodeToString("ACEPTADA".getBytes(StandardCharsets.UTF_8)) + "</estado>"));
             assertTrue(result.contains("<tercero>" + Base64.getEncoder().encodeToString("TERC001".getBytes(StandardCharsets.UTF_8)) + "</tercero>"));
@@ -377,6 +381,8 @@ class FacturaConsultaServiceTest {
         data.put("publicKey", "pk123"); // Required for security fields calculation
         data.put("tipoRegistro", "F"); // Added for new Base64 encoded field
         data.put("tipoDocumento", 1);
+        data.put("indice", 100);
+        data.put("numRegDev", 50);
         data.put("cge", "CGE001");
         data.put("situacionIgual", "1");
         data.put("estado", "ACEPTADA");
