@@ -423,4 +423,30 @@ public class FacController {
     }
 
     //updating factura for 413
+    public record FacturaContable(Integer ENT, String EJE, Integer FACNUM, String FACADO, LocalDateTime FACFCO) {}
+    @PatchMapping("/contable-413")
+    public ResponseEntity<?> Contable(
+        @RequestBody FacturaContable payload
+    ) {
+        try {
+            if (payload == null || payload.ENT() == null || payload.EJE() == null || payload.FACNUM() == null || payload.FACADO() == null || payload.FACFCO() == null) {
+                return ResponseEntity.status(HttpStatus.BAD_REQUEST).body("Falta un dato obligatorio");
+            }
+
+            FacId id = new FacId(payload.ENT(), payload.EJE(), payload.FACNUM());
+            Optional<Fac> factura = facRepository.findById(id);
+            if (factura.isEmpty()) {
+                return ResponseEntity.status(HttpStatus.NOT_FOUND).body(SIN_RESULTADO);
+            }
+
+            Fac facturaUpdate = factura.get();
+            facturaUpdate.setFACADO(payload.FACADO());
+            facturaUpdate.setFACFCO(payload.FACFCO());
+            facRepository.save(facturaUpdate);
+
+            return ResponseEntity.noContent().build();
+        } catch (DataAccessException ex) {
+            return ResponseEntity.status(HttpStatus.BAD_REQUEST).body(ERROR + ex.getMostSpecificCause().getMessage());
+        }
+    }
 }
