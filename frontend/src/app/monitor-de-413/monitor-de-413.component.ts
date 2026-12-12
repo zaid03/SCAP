@@ -723,7 +723,12 @@ export class MonitorDe413Component {
   buscarOpGrid: boolean = false;
   openBuscarOp() {
     this.limpiarMEssages();
-    this.buscarOpGrid = true;
+    if (this.selectedFacturasOp.length === 0) {
+      this.mainFacturaError = 'Debes seleccionar al menos una factura.';
+      return;
+    } else {
+      this.buscarOpGrid = true;
+    }
   }
 
   closeBuscarOp() {
@@ -749,11 +754,6 @@ export class MonitorDe413Component {
     const selectedFacturas = this.selectedFacturasOp;
     this.OpContableErrores = [];
     this.buscarOpGrid = false;
-
-    if (selectedFacturas.length === 0) {
-      this.mainFacturaError = 'Debes seleccionar al menos una factura.';
-      return;
-    }
 
     this.isBuscar = true;
     let pendingRequests = selectedFacturas.length;

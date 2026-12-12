@@ -72,6 +72,8 @@
             <button 
                 class="purple-btn" 
                 (click)="openBuscarOp()"
+                [disabled]="this.selectedFacturasOp.length === 0" 
+                [ngClass]="{ 'disabled-btn': this.selectedFacturasOp.length === 0 }"
             >BUSCAR OP. CONTABLE</button>
             <p class="p-style" *ngIf="selectedFacturasOp.length">{{selectedFacturasOp.length}} facturas seleccionadas</p>
         </div>
