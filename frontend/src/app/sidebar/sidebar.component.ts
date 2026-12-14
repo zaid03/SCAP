@@ -205,6 +205,9 @@ export class SidebarComponent implements OnInit {
       case 'monitor-413':
         this.router.navigate(['/monitor-413']);
         break;
+      case 'GFacturas-contabilizadas':
+        this.router.navigate(['/GFacturas-contabilizadas']);
+        break;
       default:
         break;
     }

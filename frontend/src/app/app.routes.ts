@@ -41,6 +41,7 @@ import { ConsultaAlbaranesComponent } from './consulta-albaranes/consulta-albara
 import { GestionAlbaranesComponent } from './gestion-albaranes/gestion-albaranes.component';
 import { SubfamiliaComponent } from './subfamilia/subfamilia.component';
 import { MonitorDe413Component } from './monitor-de-413/monitor-de-413.component';
+import { GestionFacturasContabilizadasComponent } from './gestion-facturas-contabilizadas/gestion-facturas-contabilizadas.component';
 
 export const routes: Routes = [
     { path: 'login', component: LoginComponent },
@@ -83,7 +84,8 @@ export const routes: Routes = [
     { path: 'CAlbaranes', component: ConsultaAlbaranesComponent},
     { path: 'Albaranes', component: GestionAlbaranesComponent},
     { path: 'subfamilia', component: SubfamiliaComponent},
-    {path: 'monitor-413', component: MonitorDe413Component},
+    { path: 'monitor-413', component: MonitorDe413Component},
+    {path: 'GFacturas-contabilizadas', component: GestionFacturasContabilizadasComponent},
     { path: '', redirectTo: '/login', pathMatch: 'full' },
 ];
 
