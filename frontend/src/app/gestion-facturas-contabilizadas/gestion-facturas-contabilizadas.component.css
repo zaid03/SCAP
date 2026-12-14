@@ -1,0 +1,33 @@
+/* search container and inputs */
+.title-area {width: 25%; justify-content: right;}
+.search-container {gap: 20px;}
+.search-form { gap: 20px; }
+.more-search-options { display: flex; align-items: center; gap: 10px; }
+.more-search-options select,
+.right-search input[type="date"],
+.search-chunk input[type="date"] { padding: 4px 6px; border-radius: 20px; border: 1px solid #bbb; color: #25176b; font-size: 15px; transition: border 0.2s, box-shadow 0.2s; outline: none; box-shadow: 0 1px 4px rgba(56,36,155,0.04); }
+.more-search-options select:focus,
+.more-search-options input[type="date"]:focus { outline: none; }
+.successBtn { margin-top: 5px; }
+.input-style[type="date"] {color: #25176b;}
+.input-style[type="date"]:focus { outline: none; }
+/* search container and inputs */
+/* table style */
+.ft tbody td:nth-child(6),
+.ft tbody td:nth-child(13),
+.detail-grid .abl tbody td:nth-child(4),
+.app tbody td:nth-child(3),
+.app tbody td:nth-child(4),
+.desc tbody td:nth-child(5),
+.desc tbody td:nth-child(7) { text-align: right; }
+.ft thead th:last-child {width: 75px;}
+.ft thead th:nth-child(14) {width: 50px;}
+/* table style */
+
+@media (min-width: 1700px) {
+.title-area {width: 18%;}
+.tallTextarea {width: 250px; max-width: 300px;}
+.averageTextarea{ width: 120px; max-width: 190px;}
+.albran-add .title {width: 65%;} }
+@media (max-width: 1450px) { .display .right h1 {font-size: 14px !important;}
+.averageSecond {width: 160px; max-width: 200px;} }
