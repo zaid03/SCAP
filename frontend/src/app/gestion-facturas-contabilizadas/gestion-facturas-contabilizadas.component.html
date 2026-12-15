@@ -80,8 +80,9 @@
                 </div>
             </div>
         </div>
-        <h1 class="successBtn">{{facturaSuccesss}}</h1>
-        <h1 class="errorBtn">{{facturaError}}</h1>
+        <h1 class="successBtn" *ngIf="estadoMessage">{{estadoMessage}}</h1>
+        <h1 class="successBtn" *ngIf="facturaSuccesss">{{facturaSuccesss}}</h1>
+        <h1 class="errorBtn" *ngIf="facturaError">{{facturaError}}</h1>
         <div class="main-list">
             <div *ngIf="isLoading" class="loading-message">
                 <div class="spinner"></div>
@@ -439,7 +440,12 @@
                                     <h1 class="h1-style">{{selectedFacturas.concod}}</h1>
                                 </td>
                                 <td colspan="2">
-                                    <button class="purple-btn">Quitar Op.Contable</button>
+                                    <button 
+                                    class="purple-btn"
+                                    [disabled]="estadogc === 0" 
+                                    [class.disabled-btn]="estadogc === 0"
+                                    (click)="openBuscarOp()"
+                                    >Quitar Op.Contable</button>
                                 </td>
                             </tr>
                         </table>
@@ -632,5 +638,18 @@
                 </div>
             </div>
         </div>
+    </div>
+</div>
+
+<div class="modal-backdrop" *ngIf="buscarOpGrid"></div>
+<div class="delete-confirm-modal askGrid" *ngIf="buscarOpGrid">
+    <p class="p-style">¿Quiere quitar la operación contable de la factura?</p>
+    <div *ngIf="isUpdating" class="loading-message">
+        <div class="spinner"></div>
+        <span>Actualizando</span>
+    </div>
+    <div class="btns">
+        <button class="red-btn" (click)="closeBuscarOp()">No</button>
+        <button class="purple-btn" (click)="launchOp()">Sí</button>
     </div>
 </div>

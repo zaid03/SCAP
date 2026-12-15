@@ -549,8 +549,6 @@ export class GestionFacturasContabilizadasComponent {
 
   //detail grid functions
   selectedFacturas: any = null;
-  facturaDetailSuccess: String = '';
-  facturaDetailError: boolean = false;
   showDetails(familia: any) {
     this.limpiarMEssages();
     this.selectedFacturas = familia;
@@ -564,6 +562,46 @@ export class GestionFacturasContabilizadasComponent {
   closeDetails() {
     this.selectedFacturas = null;
     this.limpiarMEssages();
+  }
+
+  isUpdating: boolean = false;
+  buscarOpGrid: boolean = false;
+  openBuscarOp() {
+    this.limpiarMEssages();
+    this.buscarOpGrid = true;
+  }
+
+  closeBuscarOp() {
+    this.limpiarMEssages();
+    this.buscarOpGrid = false;
+  }
+
+  launchOp() {
+    const payload: any = {
+      "org": this.WSorg,
+      "ent": this.WSent,
+      "eje": this.eje,
+      "usu": environment.sicalUsername,
+      "pwd": environment.sicalPassword,
+      "publicKey": environment.sicalPublicKey,
+      "tipoDocumento": 0,
+      "cge": this.centroGestor,
+      "situacionIgual": "08",
+      "estado": 0,
+      "getTipoRegistro": this.selectedFacturas.factdc,
+      "getAnnoRegistro": this.selectedFacturas.facann,
+      "getNumRegistro": this.selectedFacturas.facfac,
+      "indice": 0,
+      "numRegDev": 1
+    }
+
+    this.http.post<any[]>(`${environment.backendUrl}/api/facturas/consulta`, payload).subscribe({
+      next: (res) => {
+        // const facturaConsultada = res?.[0];
+        // const numOpeDefinitiva = facturaConsultada?.numOpeDefinitiva;
+        
+      }
+    });
   }
 
   //sub detail grid's functions
@@ -707,7 +745,5 @@ export class GestionFacturasContabilizadasComponent {
   limpiarMEssages() {
     this.facturaSuccesss = '';
     this.facturaError = '';
-    this.facturaDetailSuccess = '';
-    this.facturaDetailError = false;
   }
 }
