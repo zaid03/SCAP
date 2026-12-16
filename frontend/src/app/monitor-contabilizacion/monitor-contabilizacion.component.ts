@@ -328,7 +328,7 @@ export class MonitorContabilizacionComponent {
         halign: 'left'
       },
       didParseCell: (data) => {
-        if (data.section === 'body' && [1, 5, 13].includes(data.column.index)) {
+        if (data.section === 'body' && [0, 1, 5, 13].includes(data.column.index)) {
           data.cell.styles.halign = 'right';
         }
         if (data.section === 'body' && data.column.index === 5) {
@@ -337,7 +337,7 @@ export class MonitorContabilizacionComponent {
         }
       },
       columnStyles: {
-        facnum: { cellWidth: 15 },
+        facnum: { cellWidth: 15, halign: 'right' },
         tercod: { cellWidth: 15 },
         ternom: { cellWidth: 36 },
         ternif: { cellWidth: 20 },

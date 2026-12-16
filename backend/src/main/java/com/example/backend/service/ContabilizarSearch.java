@@ -26,7 +26,7 @@ public class ContabilizarSearch {
         if (facturas != null && !facturas.isEmpty()) {
             if (proveedor != null && !proveedor.isEmpty()) {
                 if (isNumbersOnly(proveedor)) {
-                    facturas = filterByProveedorAll(facturas, proveedor);
+                    facturas = filterByProveedorNifOrNombre(facturas, proveedor);
                 } else if (isMixed(proveedor)) {
                     facturas = filterByProveedorNombre(facturas, proveedor);
                 }
@@ -47,13 +47,12 @@ public class ContabilizarSearch {
     private boolean isNumbersOnly(String text) {return text.matches("^[0-9]+$");}
     private boolean isMixed(String text) {return !isNumbersOnly(text);}
 
-    private List<ProjectionContabilizar> filterByProveedorAll (
+    private List<ProjectionContabilizar> filterByProveedorNifOrNombre (
         List<ProjectionContabilizar> facturas,
         String proveedor
     ) {
         return facturas.stream().filter(f -> {
-            if (f.getTERNIF() == null && f.getTERNOM() == null) return false;
-            return (f.getTERNIF() != null && f.getTERNIF().toLowerCase().equals(proveedor.toLowerCase())) ||
+            return (f.getTERNIF() != null && f.getTERNIF().equalsIgnoreCase(proveedor)) ||
                 (f.getTERNOM() != null && f.getTERNOM().toLowerCase().contains(proveedor.toLowerCase()));
         }).toList();
     }
@@ -62,9 +61,10 @@ public class ContabilizarSearch {
         List<ProjectionContabilizar> facturas,
         String proveedor
     ) {
-        return facturas.stream().filter(f -> 
-            f.getTERNOM() != null && 
-            f.getTERNOM().toLowerCase().contains(proveedor.toLowerCase())
+        String searchTerm = proveedor.trim().toLowerCase();
+        return facturas.stream().filter(f ->
+            (f.getTERNIF() != null && f.getTERNIF().toLowerCase().contains(searchTerm)) ||
+            (f.getTERNOM() != null && f.getTERNOM().toLowerCase().contains(searchTerm))
         ).toList();
     }
 

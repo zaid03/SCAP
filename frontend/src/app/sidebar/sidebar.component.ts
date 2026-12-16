@@ -223,6 +223,16 @@ export class SidebarComponent implements OnInit {
 
   toggleSidebar() {
     this.collapsed = !this.collapsed;
+    if (this.collapsed) {
+      this.organigrama = false;
+      this.proveedores = false;
+      this.contabilidad = false;
+      this.facturacion = false;
+      this.articulos = false;
+      this.articulosTipos = false;
+      this.articulosConsultas = false;
+      this.contabilidadConsultas = false;
+    }
     this.collapsedChange.emit(this.collapsed);
   }
 }

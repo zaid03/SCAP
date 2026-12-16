@@ -116,24 +116,13 @@ export class ConsultaAnalticaDeArticulosComponent {
     };
 
     this.articulos.sort((a, b) => {
-      let aValue: string;
-      let bValue: string;
-      
-      if (this.sortColumn === 'afades') {
-        aValue = parseValue((a.afa?.afades ?? '').toString().toUpperCase());
-        bValue = parseValue((b.afa?.afades ?? '').toString().toUpperCase());
-      } else {
-        aValue = parseValue((a[this.sortColumn] ?? '').toString().toUpperCase());
-        bValue = parseValue((b[this.sortColumn] ?? '').toString().toUpperCase());
-      }
-
-      if (this.sortColumn === 'artcod') {
-        aValue = parseValue((a.artcod ?? '').toString().toUpperCase());
-        bValue = parseValue((b.artcod ?? '').toString().toUpperCase());
-      } else {
-        aValue = parseValue((a[this.sortColumn] ?? '').toString().toUpperCase());
-        bValue = parseValue((b[this.sortColumn] ?? '').toString().toUpperCase());
-      }
+      const getValue = (row: any) => this.sortColumn === 'afades'
+        ? row.afa?.afades
+        : row[this.sortColumn];
+      const aRaw = String(getValue(a) ?? '').toUpperCase();
+      const bRaw = String(getValue(b) ?? '').toUpperCase();
+      const aValue = this.sortColumn === 'artcod' ? aRaw : parseValue(aRaw);
+      const bValue = this.sortColumn === 'artcod' ? bRaw : parseValue(bRaw);
       
       const comparison = aValue.localeCompare(bValue);
       return this.sortDirection === 'asc' ? comparison : -comparison;
@@ -187,8 +176,8 @@ export class ConsultaAnalticaDeArticulosComponent {
 
     const columns = [
       { header: 'Ejer/Periodo', dataKey: 'eje' },
-      { header: 'Articulo', dataKey: 'artcod' },
-      { header: 'Desc. articulo', dataKey: 'artdes' },
+      { header: 'artículo', dataKey: 'artcod' },
+      { header: 'Desc. artículo', dataKey: 'artdes' },
       { header: 'Familia', dataKey: 'afacod' },
       { header: 'Desc. familia', dataKey: 'afades' }
     ];
@@ -196,7 +185,7 @@ export class ConsultaAnalticaDeArticulosComponent {
     const doc = new jsPDF({ orientation: 'landscape', unit: 'pt', format: 'a4' });
     doc.setFont('helvetica', 'normal');
     doc.setFontSize(14);
-    doc.text('Consulta analítica de familias', 40, 40);
+    doc.text('Consulta analítica de artículos', 40, 40);
 
     autoTable(doc, {
       startY: 60,
@@ -213,7 +202,7 @@ export class ConsultaAnalticaDeArticulosComponent {
       }
     });
 
-    doc.save('Consulta_analítica_de_articulos.pdf');
+    doc.save('Consulta_analítica_de_artículos.pdf');
   }
 
   DownloadExcel() {
@@ -233,9 +222,9 @@ export class ConsultaAnalticaDeArticulosComponent {
     }));
     
     const worksheet = XLSX.utils.aoa_to_sheet([]);
-    XLSX.utils.sheet_add_aoa(worksheet, [['Consulta analítica de articulos']], { origin: 'A1' });
+    XLSX.utils.sheet_add_aoa(worksheet, [['Consulta analítica de artículos']], { origin: 'A1' });
     worksheet['!merges'] = [{ s: { r: 0, c: 0 }, e: { r: 0, c: 3 } }];
-    XLSX.utils.sheet_add_aoa(worksheet, [['Ejer/Periodo', 'Articulo', 'Desc. articulo', 'Familias', 'Desc. familia']], { origin: 'A2' });
+    XLSX.utils.sheet_add_aoa(worksheet, [['Ejer/Periodo', 'Artículo', 'Desc. artículo', 'Familias', 'Desc. familia']], { origin: 'A2' });
     XLSX.utils.sheet_add_json(worksheet, exportRows, { origin: 'A3', skipHeader: true });
 
     worksheet['!cols'] = [
@@ -247,11 +236,11 @@ export class ConsultaAnalticaDeArticulosComponent {
     ];
   
     const workbook = XLSX.utils.book_new();
-    XLSX.utils.book_append_sheet(workbook, worksheet, 'Articulos');
+    XLSX.utils.book_append_sheet(workbook, worksheet, 'Artículos');
     const buffer = XLSX.write(workbook, { bookType: 'xlsx', type: 'array' });
     saveAs(
       new Blob([buffer], { type: 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet' }),
-      'Consulta_analítica_de_articulos.xlsx'
+      'Consulta_analítica_de_artículos.xlsx'
     );
   }
 

@@ -428,7 +428,7 @@ export class GestionFacturasContabilizadasComponent {
         halign: 'left'
       },
       didParseCell: (data) => {
-        if (data.section === 'body' && [1, 5, 13].includes(data.column.index)) {
+        if (data.section === 'body' && [0, 1, 5, 13].includes(data.column.index)) {
           data.cell.styles.halign = 'right';
         }
         if (data.section === 'body' && [5, 13].includes(data.column.index)) {
@@ -437,7 +437,7 @@ export class GestionFacturasContabilizadasComponent {
         }
       },
       columnStyles: {
-        facnum: { cellWidth: 15 },
+        facnum: { cellWidth: 15, halign: 'right' },
         tercod: { cellWidth: 15 },
         ternom: { cellWidth: 28 },
         ternif: { cellWidth: 18 },

@@ -331,7 +331,7 @@ export class ConsultaPendienteContabilizarComponent {
     const doc = new jsPDF({ orientation: 'landscape', unit: 'pt', format: 'a4' });
     doc.setFont('helvetica', 'normal');
     doc.setFontSize(14);
-    doc.text('Listado de facturas del contabilizado', 40, 40);
+    doc.text('Listado de facturas pendientes de contabilizar', 40, 40);
 
     autoTable(doc, {
       startY: 60,
@@ -340,7 +340,7 @@ export class ConsultaPendienteContabilizarComponent {
       styles: { font: 'helvetica', fontSize: 8 },
       headStyles: { fillColor: [240, 240, 240], textColor: 33, fontStyle: 'bold' },
       didParseCell: (data) => {
-        if (data.section === 'body' && (data.column.index === 9 || data.column.index === 0 || data.column.index === 2)) {
+        if (data.section === 'body' && (data.column.index === 8 || data.column.index === 0 || data.column.index === 2)) {
           data.cell.styles.halign = 'right';
         }
       },
@@ -353,7 +353,7 @@ export class ConsultaPendienteContabilizarComponent {
         fdeorg: { cellWidth: 20 },
         fdefun: { cellWidth: 15 },
         fdeeco: { cellWidth: 15 },
-        importe: { cellWidth: 15 },
+        importe: { cellWidth: 15, halign: 'right' },
         ternif: { cellWidth: 15 },
         ternom: { cellWidth: 15 },
         cgecod: { cellWidth: 25 }
@@ -379,14 +379,14 @@ export class ConsultaPendienteContabilizarComponent {
       fdeorg: row.fdeorg ?? '',
       fdefun: row.fdefun ?? '',
       fdeeco: row.fdeeco ?? '',
-      importe: this.parseMoney(this.importe(row.fdeimp, row.fdedif)),
+      importe: this.formatCurrency(this.importe(row.fdeimp, row.fdedif)),
       ternif: row.ternif,
       ternom: row.ternom,
       cgecod: row.cgecod
     }));
   
     const worksheet = XLSX.utils.aoa_to_sheet([]);
-    XLSX.utils.sheet_add_aoa(worksheet, [['Consulta del pendiente decontabilizar']], { origin: 'A1' });
+    XLSX.utils.sheet_add_aoa(worksheet, [['Consulta del pendiente de contabilizar']], { origin: 'A1' });
     worksheet['!merges'] = [{ s: { r: 0, c: 0 }, e: { r: 0, c: 3 } }];
     XLSX.utils.sheet_add_aoa(worksheet, [[
       'Número',
@@ -404,7 +404,15 @@ export class ConsultaPendienteContabilizarComponent {
     ]], { origin: 'A2' });
     XLSX.utils.sheet_add_json(worksheet, exportRows, { origin: 'A3', skipHeader: true });
 
-    this.applyExcelCurrencyFormat(worksheet, exportRows.length, [9]);
+    this.applyExcelCurrencyFormat(worksheet, exportRows.length, [8]);
+
+    // Aligne à droite l'en-tête et les montants de la colonne Importe (I).
+    for (let rowIndex = 1; rowIndex < exportRows.length + 2; rowIndex++) {
+      const cell = worksheet[XLSX.utils.encode_cell({ r: rowIndex, c: 8 })];
+      if (cell) {
+        cell.s = { ...cell.s, alignment: { ...cell.s?.alignment, horizontal: 'right' } };
+      }
+    }
 
     worksheet['!cols'] = [
       { wch: 10 },

@@ -371,6 +371,14 @@ export class MonitorDe413Component {
       unit: 'mm',
       format: 'a4'
     });
+    doc.setFont('helvetica', 'bold');
+    doc.setFontSize(14);
+    doc.text(
+      'Monitor de la 413',
+      doc.internal.pageSize.getWidth() / 2,
+      12,
+      { align: 'left' }
+    );
 
     const columns = [
       { header: 'Número Registro', dataKey: 'facnum' },
@@ -413,6 +421,9 @@ export class MonitorDe413Component {
         styles: { font: 'helvetica', fontSize: 8 },
         tableWidth,
         margin: { left: sideMargin, right: sideMargin },
+        columnStyles: {
+          0: { halign: 'right' }
+        },
         headStyles: {
           fillColor: [240, 240, 240],
           textColor: [33, 53, 71],
@@ -420,7 +431,7 @@ export class MonitorDe413Component {
           halign: 'center'
         },
         didParseCell: (data) => {
-        if (data.section === 'body' && [5, 6].includes(data.column.index)) {
+        if (data.section === 'body' && [0, 5, 6].includes(data.column.index)) {
           data.cell.styles.halign = 'right';
         }
       },
@@ -472,7 +483,7 @@ export class MonitorDe413Component {
 
       for (const row of rows) {
         exportRows.push([
-          row.facnum == null ? '' : String(row.facnum),
+          row.facnum == null ? '' : Number(row.facnum),
           row.tercod == null ? '' : String(row.tercod),
           row.ter?.ternom ?? '',
           row.ter?.ternif ?? '',
