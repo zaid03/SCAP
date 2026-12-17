@@ -35,7 +35,6 @@ export class ConsultaAnaliticaAlmacenesComponent {
   private entcod: number | null = null;
   public eje: number | null = null;
   almacenes: any[] = [];
-  private backupFacturas: any[] = [];
   currentMonth: number = new Date().getMonth() + 1;
   page = 0;
   pageSize = 20;
@@ -88,7 +87,6 @@ export class ConsultaAnaliticaAlmacenesComponent {
   prevPage(): void {if (this.page > 0) this.page--;}
   nextPage(): void {if (this.page < this.totalPages - 1) this.page++;}
   goToPage(event: any): void {const inputPage = Number(event.target.value); if (inputPage >= 1 && inputPage <= this.totalPages) {this.page = inputPage - 1;}}
-
 
   //main table functions
   sortField: 'eje' | 'depcod' | 'cgecod' | 'depdes' | null = null;
