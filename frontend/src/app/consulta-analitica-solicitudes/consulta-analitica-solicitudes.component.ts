@@ -63,7 +63,7 @@ export class ConsultaAnaliticaSolicitudesComponent {
   }
 
   fetchSolicitudes() {
-
+    this.http.get(`${environment.backendUrl}/api/mma/solicitudes-all/${this.entcod}/${this.eje}/11`)
   }
   private updatePagination(): void {const total = this.totalPages;
     if (total === 0) {this.page = 0; return;}
