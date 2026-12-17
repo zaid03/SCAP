@@ -41,7 +41,6 @@ export class ConsultaAnaliticaSolicitudesComponent {
   page = 0;
   pageSize = 20;
   isLoading: boolean = false;
-  solicitudesSuccess: string = '';
   solicitudesError: string = '';
 
   ngOnInit(): void{
@@ -169,9 +168,174 @@ export class ConsultaAnaliticaSolicitudesComponent {
     this.fetchSolicitudes();
   }
 
+  formatCurrency = (value: any) => {
+    if (value === null || value === undefined || value === '') return '';
+    return new Intl.NumberFormat('es-ES', {
+      style: 'currency',
+      currency: 'EUR',
+      minimumFractionDigits: 2
+    }).format(Number(value));
+  };
+  
+  private parseMoney(value: any): number {
+    if (value === null || value === undefined || value === '') return 0;
+    if (typeof value === 'number') return value;
+
+    let stringValue = String(value).trim();
+    const isParenthesizedNegative = /^\(.*\)$/.test(stringValue);
+
+    if (isParenthesizedNegative) {
+      stringValue = stringValue.replace(/[()]/g, '');
+    }
+
+    stringValue = stringValue
+      .replace(/\u00A0/g, ' ')
+      .replace(/[^\d.,-]/g, '');
+
+    if (stringValue.includes(',')) {
+      stringValue = stringValue.replace(/\./g, '').replace(',', '.');
+    }
+
+    const numberValue = parseFloat(stringValue);
+    if (isNaN(numberValue)) return 0;
+
+    return isParenthesizedNegative ? -numberValue : numberValue;
+  }
+
+  private applyExcelCurrencyFormat(
+    worksheet: XLSX.WorkSheet,
+    rowCount: number
+  ): void {
+    const currencyFormat = '#,##0.00 [$€-es-ES]';
+    const currencyColumns = [6, 7];
+
+    for (let rowIndex = 2; rowIndex < rowCount + 2; rowIndex++) {
+      for (const columnIndex of currencyColumns) {
+        const cellAddress = XLSX.utils.encode_cell({
+          r: rowIndex,
+          c: columnIndex
+        });
+        const cell = worksheet[cellAddress];
+
+        if (!cell) continue;
+
+        cell.v = this.parseMoney(cell.v);
+        cell.t = 'n';
+        cell.z = currencyFormat;
+      }
+    }
+  }
+
+  DownloadPDF() {
+    this.limpiarMEssages();
+
+    const source = this.solicitudes;
+    if (!source?.length) {
+      this.solicitudesError = 'No hay datos para exportar.';
+      return;
+    }
+
+    const rows = source.map((row: any) => ({
+      eje: this.currentMonth + "/" + this.eje,
+      mmanum: row.mmanum ?? '',
+      depcod: row.depcod ?? '',
+      depalm: row.mag.depcod ?? '',
+      artcod: row.artcod ?? '',
+      mmauni: row.mmauni ?? '',
+      mmapre: this.formatCurrency(row.mmapre) ?? '',
+      importe: this.formatCurrency(this.calculateImporte(row.mmauni, row.mmapre))
+    }));
+
+    const columns = [
+      { header: 'Ejer/Periodo', dataKey: 'eje' },
+      { header: 'Número', dataKey: 'mmanum' },
+      { header: 'Cód.C.Gestor', dataKey: 'depcod' },
+      { header: 'C.Almacén', dataKey: 'depalm' },
+      { header: 'Artículo', dataKey: 'artcod' },
+      { header: 'Unidades', dataKey: 'mmauni' },
+      { header: 'Precio', dataKey: 'mmapre' },
+      { header: 'Importe total', dataKey: 'importe' }
+    ];
+
+    const doc = new jsPDF({ orientation: 'landscape', unit: 'pt', format: 'a4' });
+    doc.setFont('helvetica', 'normal');
+    doc.setFontSize(14);
+    doc.text('Consulta analítica de solicitudes', 40, 40);
+
+    autoTable(doc, {
+      startY: 60,
+      head: [columns.map(col => col.header)],
+      body: rows.map(row => columns.map(col => row[col.dataKey as keyof typeof row] ?? '')),
+      styles: { font: 'helvetica', fontSize: 10, cellPadding: 6 },
+      headStyles: { fillColor: [240, 240, 240], textColor: 33, fontStyle: 'bold' },
+      didParseCell: (data) => {
+        if (data.section === 'body' && [1, 5, 6, 7].includes(data.column.index)) {
+          data.cell.styles.halign = 'right';
+        }
+      },
+      columnStyles: {
+        eje: { cellWidth: 20 },
+        mmanum: { cellWidth: 20 },
+        depcod: { cellWidth: 20 },
+        depalm: { cellWidth: 20 },
+        artcod: { cellWidth: 20 },
+        mmauni: { cellWidth: 20 },
+        mmapre: { cellWidth: 20 },
+        importe: { cellWidth: 20 }
+      }
+    });
+
+    doc.save('Consulta_analítica_de_solicitudes.pdf');
+  }
+
+  downloadExcel() {
+    this.limpiarMEssages();
+    const rows = this.solicitudes;
+    if (!rows || rows.length === 0) {
+      this.solicitudesError = 'No hay datos para exportar.';
+      return;
+    }
+
+    const exportRows = rows.map(row => ({
+      eje: this.currentMonth + "/" + this.eje,
+      mmanum: row.mmanum ?? '',
+      depcod: row.depcod ?? '',
+      depalm: row.mag.depcod ?? '',
+      artcod: row.artcod ?? '',
+      mmauni: row.mmauni ?? '',
+      mmapre: this.formatCurrency(row.mmapre) ?? '',
+      importe: this.formatCurrency(this.calculateImporte(row.mmauni, row.mmapre))
+    }));
+  
+    const worksheet = XLSX.utils.aoa_to_sheet([]);
+    XLSX.utils.sheet_add_aoa(worksheet, [['Consulta analítica de almacenes']], { origin: 'A1' });
+    worksheet['!merges'] = [{ s: { r: 0, c: 0 }, e: { r: 0, c: 3 } }];
+    XLSX.utils.sheet_add_aoa(worksheet, [['Ejer/Periodo', 'Número', 'Cód.C.Gestor', 'C.Almacén', 'Artículo', 'Unidades', 'Precio', 'Importe total']], { origin: 'A2' });
+    XLSX.utils.sheet_add_json(worksheet, exportRows, { origin: 'A3', skipHeader: true });
+
+    worksheet['!cols'] = [
+      { wch: 20 },
+      { wch: 20 },
+      { wch: 20 },
+      { wch: 20 },
+      { wch: 20 },
+      { wch: 20 },
+      { wch: 20 },
+      { wch: 20 }
+    ];
+  
+    this.applyExcelCurrencyFormat(worksheet, exportRows.length);
+    const workbook = XLSX.utils.book_new();
+    XLSX.utils.book_append_sheet(workbook, worksheet, 'Solicitudes');
+    const buffer = XLSX.write(workbook, { bookType: 'xlsx', type: 'array' });
+    saveAs(
+      new Blob([buffer], { type: 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet' }),
+      'Consulta_analítica_de_soliciudes.xlsx'
+    );
+  }
+
   //misc
   limpiarMEssages() {
-    this.solicitudesSuccess = '';
     this.solicitudesError = '';
   }
 }
