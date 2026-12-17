@@ -63,7 +63,18 @@ export class ConsultaAnaliticaSolicitudesComponent {
   }
 
   fetchSolicitudes() {
-    this.http.get(`${environment.backendUrl}/api/mma/solicitudes-all/${this.entcod}/${this.eje}/11`)
+    this.isLoading = true;
+    this.http.get<any>(`${environment.backendUrl}/api/mma/solicitudes-all/${this.entcod}/${this.eje}/${this.currentMonth}`).subscribe({
+      next: (res) => {
+        this.isLoading = false;
+        this.solicitudes = res;
+        this.updatePagination();
+      },
+      error: (err) => {
+        this.isLoading = false;
+        this.solicitudesError = err.error.error || err.error;
+      }
+    })
   }
   private updatePagination(): void {const total = this.totalPages;
     if (total === 0) {this.page = 0; return;}
@@ -76,7 +87,7 @@ export class ConsultaAnaliticaSolicitudesComponent {
   goToPage(event: any): void {const inputPage = Number(event.target.value); if (inputPage >= 1 && inputPage <= this.totalPages) {this.page = inputPage - 1;}}
 
   //main table functions
-  sortField: 'eje' | 'mmanum' | 'depalm' | 'artcod' | 'mmauni' | 'mmapre' | null = null;
+  sortField: 'eje' | 'mmanum' | 'depcod' | 'mag.depcod' | 'artcod' | 'mmauni' | 'mmapre' | 'calculateImporte' | null = null;
   sortColumn: string = '';
   sortDirection: 'asc' | 'desc' = 'asc';
   toggleSort(column: string) {
@@ -93,18 +104,27 @@ export class ConsultaAnaliticaSolicitudesComponent {
 
   private applySort(): void {
     if (!this.sortColumn) return;
-    
-    const parseValue = (val: string) => {
-      return val.replace(/(\d+)/g, (match) => {
-        return match.padStart(20, '0');
-      });
-    };
 
     this.solicitudes.sort((a, b) => {
-      const aValue = parseValue((a[this.sortColumn] ?? '').toString().toUpperCase());
-      const bValue = parseValue((b[this.sortColumn] ?? '').toString().toUpperCase());
-      
-      const comparison = aValue.localeCompare(bValue);
+      let comparison: number;
+
+      if (['mmauni', 'mmapre', 'calculateImporte'].includes(this.sortColumn)) {
+        const getNumericValue = (row: any): number => {
+          if (this.sortColumn === 'calculateImporte') {
+            return Number(row.mmauni ?? 0) * Number(row.mmapre ?? 0);
+          }
+          return Number(row[this.sortColumn] ?? 0);
+        };
+        comparison = getNumericValue(a) - getNumericValue(b);
+      } else {
+        const getTextValue = (row: any): string => {
+          if (this.sortColumn === 'mag.depcod') return String(row.mag?.depcod ?? '').toUpperCase();
+          if (this.sortColumn === 'eje') return `${this.currentMonth}/${this.eje ?? ''}`;
+          return String(row[this.sortColumn] ?? '').toUpperCase();
+        };
+        comparison = getTextValue(a).localeCompare(getTextValue(b));
+      }
+
       return this.sortDirection === 'asc' ? comparison : -comparison;
     });
   }
@@ -136,6 +156,18 @@ export class ConsultaAnaliticaSolicitudesComponent {
     document.removeEventListener('mouseup', this.stopResize);
     this.resizingColIndex = null;
   };
+
+  calculateImporte(mmauni: number, mmapre: number) {
+    if (!mmapre && !mmauni) {return;}
+    return mmauni * mmapre;
+  }
+
+  onMonthChange(month: number): void {
+    if (month < 1 || month > 12) return;
+
+    this.page = 0;
+    this.fetchSolicitudes();
+  }
 
   //misc
   limpiarMEssages() {

@@ -30,6 +30,7 @@
                             [min]="1"
                             [max]="12"
                             [(ngModel)]="currentMonth"
+                            (ngModelChange)="onMonthChange($event)"
                         />                      
                     </div>
                 </div>
@@ -51,7 +52,7 @@
                 <div class="spinner"></div>
                 <span>Cargando</span>
             </div>
-            <table class="main-table">
+            <table class="main-table ST">
                 <thead>
                     <tr>
                         <th class="sortable resizable" (click)="toggleSort('eje')">
@@ -69,9 +70,9 @@
                             <span class="sort-indicator" *ngIf="sortColumn === 'depcod'">{{ sortDirection === 'asc' ? '▲' : '▼' }}</span>
                             <div class="resizer" (mousedown)="startResize($event, 2)"></div>
                         </th>
-                        <th class="sortable resizable" (click)="toggleSort('depalm')">
+                        <th class="sortable resizable" (click)="toggleSort('mag.depcod')">
                             C.Almacén
-                            <span class="sort-indicator" *ngIf="sortColumn === 'depalm'">{{ sortDirection === 'asc' ? '▲' : '▼' }}</span>
+                            <span class="sort-indicator" *ngIf="sortColumn === 'mag.depcod'">{{ sortDirection === 'asc' ? '▲' : '▼' }}</span>
                             <div class="resizer" (mousedown)="startResize($event, 3)"></div>
                         </th>
                         <th class="sortable resizable" (click)="toggleSort('artcod')">
@@ -89,20 +90,23 @@
                             <span class="sort-indicator" *ngIf="sortColumn === 'mmapre'">{{ sortDirection === 'asc' ? '▲' : '▼' }}</span>
                             <div class="resizer" (mousedown)="startResize($event, 6)"></div>
                         </th>
-                         <th class="sortable resizable" (click)="toggleSort('importe')">
+                         <th class="sortable resizable" (click)="toggleSort('calculateImporte')">
                             Importe total
-                            <span class="sort-indicator" *ngIf="sortColumn === 'importe'">{{ sortDirection === 'asc' ? '▲' : '▼' }}</span>
+                            <span class="sort-indicator" *ngIf="sortColumn === 'calculateImporte'">{{ sortDirection === 'asc' ? '▲' : '▼' }}</span>
                             <div class="resizer" (mousedown)="startResize($event, 7)"></div>
                         </th>
                     </tr>
                 </thead>
                 <tbody>
-                    <tr *ngFor="let p of paginatedSolicitudes">
-                        <td>{{currentMonth +"/" + p.eje}}</td>
-                        <td>{{p.depcod}}</td>
-                        <td>{{p.depdes}}</td>
-                        <td>{{p.cgecod}}</td>
-                        <td></td>
+                    <tr *ngFor="let s of paginatedSolicitudes">
+                        <td>{{currentMonth +"/" + eje}}</td>
+                        <td>{{s.mmanum}}</td>
+                        <td>{{s.depcod}}</td>
+                        <td>{{s.mag.depcod}}</td>
+                        <td>{{s.artcod}}</td>
+                        <td>{{s.mmauni}}</td>
+                        <td>{{s.mmapre | currency:'EUR':'symbol':'1.2-2':'es-ES'}}</td>
+                        <td>{{calculateImporte(s.mmauni, s.mmapre) | currency:'EUR':'symbol':'1.2-2':'es-ES'}}</td>
                     </tr>
                 </tbody>
             </table>
