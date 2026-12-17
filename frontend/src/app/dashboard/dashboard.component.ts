@@ -226,6 +226,9 @@ export class DashboardComponent implements OnInit {
       case 'GFacturas-contabilizadas':
         this.router.navigate(['/GFacturas-contabilizadas']);
         break;
+      case 'CSolicitudes':
+        this.router.navigate(['/CSolicitudes']);
+        break;
       default:
         break;
     }
