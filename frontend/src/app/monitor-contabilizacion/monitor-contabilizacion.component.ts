@@ -769,13 +769,13 @@ export class MonitorContabilizacionComponent {
     }
     return new Promise(async (resolve) => {
       const payload = {
-        pwd: ".",
-        publicKey: "llave1",
+        pwd: `${environment.sicalPassword}`,
+        publicKey: `${environment.sicalPublicKey}`,
         org: this.WSorg,
         ent: this.WSent,       
         entcod: this.entcod,
         eje: String(this.eje),
-        usu: "SICALWIN",
+        usu: `${environment.sicalUsername}`,
         facnum: factura.facnum,
         cgecod: this.centroGestor,
         fechaContable: this.fechaContable,
