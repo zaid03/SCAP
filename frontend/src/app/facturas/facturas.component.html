@@ -284,8 +284,9 @@
                                 <td class="gap-adj" >
                                     <textarea 
                                     class="textArea-style averageThird" 
-                                    [(ngModel)]="selectedFacturas.factxt"
-                                    disabled
+                                    [(ngModel)]="tempFactura.factxt"
+                                    [disabled]="!isUpdate"
+                                    (input)="allowToUpdate = true"
                                     ></textarea>
                                 </td>
                                 <td>
@@ -888,6 +889,7 @@
                 *ngFor="let f of paginatedFacturaWs"
                 (click)="selectFacturasAdd(f)"
                 [class.selected-row]="isFacturaSelected(f)"
+                style="cursor: pointer"
             >
                 <td>{{f.tipoRegistro}}</td>
                 <td>{{f.annoRegistro}}</td>

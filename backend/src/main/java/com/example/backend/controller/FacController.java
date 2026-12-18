@@ -157,7 +157,7 @@ public class FacController {
     }
 
     //modifying a factura
-    public record facturaUpdate(String FACOBS, String CONCTP, String CONCPR, String CONCCR, String FACFPG, String FACOPG, String FACTPG, Integer FACOCT, Integer tercod, String orgCode, String entidad) {}
+    public record facturaUpdate(String FACOBS, String CONCTP, String CONCPR, String CONCCR, String FACFPG, String FACOPG, String FACTPG, Integer FACOCT, String FACTXT, Integer tercod, String orgCode, String entidad) {}
     @PatchMapping("/update-factura/{ent}/{eje}/{facnum}")
     public ResponseEntity<?> updateFactura(
         @PathVariable Integer ent,
@@ -225,6 +225,7 @@ public class FacController {
                     factura.setFACFPG(payload.FACFPG());
                     factura.setFACOPG(payload.FACOPG());
                     factura.setFACTPG(payload.FACTPG());
+                    factura.setFACTXT(payload.FACTXT());
                     factura.setFACOCT(facoct);
                     facRepository.save(factura);
 

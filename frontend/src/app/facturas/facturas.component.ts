@@ -695,6 +695,7 @@ export class FacturasComponent {
       "FACOPG": this.tempFactura.facopg,
       "FACTPG": this.tempFactura.factpg,
       "FACOCT": this.tempFactura.facoct,
+      "FACTXT": this.tempFactura.factxt,
       "tercod": tercod,
       "orgCode": this.WSorg,
       "entidad": this.WSent,
@@ -1415,6 +1416,7 @@ export class FacturasComponent {
   fechaFacturaDesde: string = '';
   fechaFacturaHasta: string = '';
   searchFacturas() {
+    this.caughtFacturas = [];
     this.limpiarMEssages();    
     const payload: any = {
       "org": this.WSorg,
@@ -1464,6 +1466,7 @@ export class FacturasComponent {
     this.fechaFacturaDesde = '';
     this.fechaFacturaHasta = '';
     this.facturasWb = [];
+    this.caughtFacturas = [];
   }
 
   caughtFacturas: any[] = [];
