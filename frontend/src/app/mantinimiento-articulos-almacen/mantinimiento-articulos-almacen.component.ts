@@ -218,7 +218,7 @@ export class MantinimientoArticulosAlmacenComponent {
   DownloadPDF() {
     this.limpiarMessages();
 
-    const source = this.paginatedAlmacen;
+    const source = this.almacenes;
     if (!source?.length) {
       this.almacenError = 'No hay datos para exportar.';
       return;
@@ -271,7 +271,7 @@ export class MantinimientoArticulosAlmacenComponent {
 
   downloadExcel() {
     this.limpiarMessages();
-    const rows = this.paginatedAlmacen;
+    const rows = this.almacenes;
     if (!rows || rows.length === 0) {
       this.almacenError = 'No hay datos para exportar.';
       return;

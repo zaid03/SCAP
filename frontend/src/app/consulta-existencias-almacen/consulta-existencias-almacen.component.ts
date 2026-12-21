@@ -295,6 +295,10 @@ export class ConsultaExistenciasAlmacenComponent {
   isPdf: boolean = false;
   isExcel: boolean = false;
   getExportData() {
+    if (this.is_search) {
+      this.exportExistencias = this.existencias;
+      return;
+    }
     this.http.get(`${environment.backendUrl}/api/mea/export/${this.entcod}/${this.magcod_main}`).subscribe({
       next: (res) => {
         this.exportExistencias = res;

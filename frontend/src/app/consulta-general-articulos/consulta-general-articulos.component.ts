@@ -215,6 +215,10 @@ export class ConsultaGeneralArticulosComponent {
   isPdf: boolean = false;
   isExcel: boolean = false;
   getExportData() {
+    if (this.is_search) {
+      this.exportArticulos = this.articulos;
+      return;
+    }
     this.http.get(`${environment.backendUrl}/api/art/export-consulta-general/${this.entcod}`).subscribe({
       next: (res) => {
         this.exportArticulos = res;

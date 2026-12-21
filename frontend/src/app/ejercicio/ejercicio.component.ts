@@ -225,7 +225,6 @@ export class EjercicioComponent {
   
   pdfDownload() {
     this.limpiarMessages();
-    this.ejercicioError = '';
     const source = this.ejercicios;
     if (!source?.length) {
       this.ejercicioError = 'No hay datos para exportar.';

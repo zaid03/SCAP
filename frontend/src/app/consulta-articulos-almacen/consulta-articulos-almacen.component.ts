@@ -219,27 +219,32 @@ export class ConsultaArticulosAlmacenComponent {
   isPdf: boolean = false;
   isExcel: boolean = false;
   getExportData() {
-    this.http.get(`${environment.backendUrl}/api/mea/export/${this.entcod}`).subscribe({
-      next: (res) => {
-        this.exportArticulos = res;
-        if (this.exportArticulos.length === 0) {
-          this.almacenError = 'No hay datos para exportar.';
-          return;
-        }
+    if (this.is_search) {
+      this.exportArticulos = this.almacenes
+      return;
+    } else {
+      this.http.get(`${environment.backendUrl}/api/mea/export/${this.entcod}`).subscribe({
+        next: (res) => {
+          this.exportArticulos = res;
+          if (this.exportArticulos.length === 0) {
+            this.almacenError = 'No hay datos para exportar.';
+            return;
+          }
 
-        if (this.isPdf) {
-          this.preparePDF();
-          return;
+          if (this.isPdf) {
+            this.preparePDF();
+            return;
+          }
+          if (this.isExcel) {
+            this.prepareExcel();
+            return;
+          }
+        },
+        error: (err) => {
+          console.warn(err.error.error ?? err.error);
         }
-        if (this.isExcel) {
-          this.prepareExcel();
-          return;
-        }
-      },
-      error: (err) => {
-        console.warn(err.error.error ?? err.error);
-      }
-    })
+      })
+    }
   }
 
   DownloadPDF() {

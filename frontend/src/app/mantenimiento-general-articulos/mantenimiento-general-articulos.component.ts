@@ -213,7 +213,7 @@ export class MantenimientoGeneralArticulosComponent {
   DownloadPDF() {
     this.limpiarMessages();
 
-    const source = this.paginatedArticulos;
+    const source = this.articulos;
     if (!source?.length) {
       this.articuloError = 'No hay datos para exportar.';
       return;
@@ -266,7 +266,7 @@ export class MantenimientoGeneralArticulosComponent {
 
   downloadExcel() {
     this.limpiarMessages();
-    const rows = this.paginatedArticulos;
+    const rows = this.articulos;
     if (!rows || rows.length === 0) {
       this.articuloError = 'No hay datos para exportar.';
       return;
