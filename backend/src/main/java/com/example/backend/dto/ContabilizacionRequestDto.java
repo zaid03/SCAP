@@ -8,6 +8,7 @@ public class ContabilizacionRequestDto {
     private String ent;
     private String eje;
     private String usu;
+    private String usuope;
     private String webserviceUrl;
 
     private Integer facnum;
@@ -16,7 +17,8 @@ public class ContabilizacionRequestDto {
     private Boolean esContrato;    
     
     public Integer getEntcod() { return entcod; }
-    public void setEntcod(Integer entcod) { this.entcod = entcod; }     
+    public void setEntcod(Integer entcod) { this.entcod = entcod; }    
+
     public String getPwd() { return pwd; }
     public void setPwd(String pwd) { this.pwd = pwd; }
 
@@ -34,6 +36,9 @@ public class ContabilizacionRequestDto {
 
     public String getUsu() { return usu; }
     public void setUsu(String usu) { this.usu = usu; }
+
+    public String getUsuope() {return usuope;}
+    public void setUsuope(String usuope) {this.usuope = usuope;}
 
     public String getWebserviceUrl() { return webserviceUrl; }
     public void setWebserviceUrl(String webserviceUrl) { this.webserviceUrl = webserviceUrl; }

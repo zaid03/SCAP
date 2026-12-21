@@ -227,6 +227,7 @@ public class ContabilizacionService {
         String eje = req.getEje();
         String usu = req.getUsu();
         String pwd = req.getPwd();
+        String usuope =req.getUsuope();
         String publicKey = req.getPublicKey();
 
         CryptoSical.SecurityFields sec = CryptoSical.calculateSecurityFields(publicKey);
@@ -320,7 +321,7 @@ public class ContabilizacionService {
             sb.append("<text>").append(CryptoSical.encodeBase64(fac.getFACTXT())).append("</text>");
         }
         
-        sb.append("<usuope>").append(CryptoSical.encodeBase64(usu)).append("</usuope>");
+        sb.append("<usuope>").append(CryptoSical.encodeBase64(usuope)).append("</usuope>");
         
         sb.append("<ivabex>0</ivabex>");
         sb.append("<ivabse1>0</ivabse1>");
