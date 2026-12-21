@@ -40,6 +40,7 @@ export class MonitorContabilizacionComponent {
   public centroGestor: string = '';
   private WSent: string = '';
   private WSorg: string = '';
+  usucod: string = '';
   public estadogc: number | null = null;
 
   facturas: any[] = [];
@@ -59,16 +60,17 @@ export class MonitorContabilizacionComponent {
     const estadoCentroGestor = sessionStorage.getItem('ESTADOGC');
     const entSession = sessionStorage.getItem('WSENT'); 
     const orgSession = sessionStorage.getItem('WSORG');   
+    const user = sessionStorage.getItem('USUCOD');
 
     if (cge){ const parsed = JSON.parse(cge); this.centroGestor = parsed.value;}
     if (entidad) {const parsed = JSON.parse(entidad); this.entcod = parsed.ENTCOD;}
     if (eje) {const parsed = JSON.parse(eje); this.eje = parsed.eje; this.backupEje = parsed.eje;}
     if (entSession) {const parsed = JSON.parse(entSession); this.WSent = parsed.WSENT;}
     if (orgSession) {const parsed = JSON.parse(orgSession); this.WSorg = parsed.WSORG;}
+    if (user) {this.usucod = user;}
 
-    console.log(this.WSorg)
-    console.log(this.WSent)
-    if (!entidad || this.entcod === null || !eje || this.eje === null) {
+    console.log(this.usucod);
+    if (!entidad || this.entcod === null || !eje || this.eje === null || this.usucod === null) {
       sessionStorage.clear();
       alert('Debes iniciar sesión para acceder a esta página.');
       this.router.navigate(['/login']);
@@ -775,7 +777,7 @@ export class MonitorContabilizacionComponent {
         ent: this.WSent,       
         entcod: this.entcod,
         eje: String(this.eje),
-        usu: `${environment.sicalUsername}`,
+        usu: this.usucod,
         facnum: factura.facnum,
         cgecod: this.centroGestor,
         fechaContable: this.fechaContable,
