@@ -78,6 +78,7 @@ public class ContabilizacionServiceTest {
         assertTrue(result.contains("<ope>"));
         assertTrue(result.contains("<sec>"));
         assertTrue(result.contains("<par>"));
+        assertTrue(result.contains("<usuope>VVNSMDAx</usuope>"));
     }
 
     @Test
@@ -318,6 +319,19 @@ public class ContabilizacionServiceTest {
     }
 
     @Test
+    void buildSmlInput_withoutOperationUser_throwsException() {
+        ContabilizacionRequestDto req = createValidRequest();
+        req.setUsuope(null);
+
+        SmlBuildingException exception = assertThrows(
+            SmlBuildingException.class,
+            () -> service.buildSmlInput(req, createValidFac(), List.of(), List.of(), "NIF")
+        );
+
+        assertEquals("User for operation (usuope) cannot be null or blank", exception.getMessage());
+    }
+
+    @Test
     void buildSmlInput_withNullFac_throwsException() {
         ContabilizacionRequestDto req = createValidRequest();
         assertThrows(SmlBuildingException.class, () -> {
@@ -488,6 +502,7 @@ public class ContabilizacionServiceTest {
         req.setEnt("1");
         req.setEje("E1");
         req.setUsu("USER001");
+        req.setUsuope("USR001");
         req.setPwd("password");
         req.setPublicKey("-----BEGIN PUBLIC KEY-----\nMIIBIjANBgkqhkiG9w0BAQEFAAOCAQ8AMIIBCgKCAQEA...");
         req.setFechaContable("2026-03-22");

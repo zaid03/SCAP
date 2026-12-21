@@ -222,6 +222,10 @@ public class ContabilizacionService {
             throw new SmlBuildingException("Fdt list cannot be null");
         }
 
+        if (req.getUsuope() == null || req.getUsuope().isBlank()) {
+            throw new SmlBuildingException("User for operation (usuope) cannot be null or blank");
+        }
+
         String org = req.getOrg();
         String ent = req.getEnt();
         String eje = req.getEje();
