@@ -44,6 +44,7 @@ export class GestionFacturasContabilizadasComponent {
   private WSent: string = '';
   private WSorg: string = '';
   public estadogc: number | null = null;
+  isBtnDsbld: boolean = false;
   facturas: any[] = [];
   page = 0;
   pageSize = 20;
@@ -77,9 +78,11 @@ export class GestionFacturasContabilizadasComponent {
 
       if (this.estadogc === 1) {
         this.estadoMessage = 'Centro Gestor CERRADO';
+        this.isBtnDsbld = true;
       }
       if ( this.estadogc === 2) {
         this.estadoMessage = 'Centro Gestor CERRADO para CONTABILIZAR';
+        this.isBtnDsbld = true;
       }
     }
 
@@ -564,7 +567,6 @@ export class GestionFacturasContabilizadasComponent {
     this.limpiarMEssages();
   }
 
-  isUpdating: boolean = false;
   buscarOpGrid: boolean = false;
   openBuscarOp() {
     this.limpiarMEssages();
@@ -576,6 +578,10 @@ export class GestionFacturasContabilizadasComponent {
     this.buscarOpGrid = false;
   }
 
+  facturaConsultada: any = [];
+  consultaTableError: string = '';
+  showDataGrid: boolean = false;
+  isLoadingData: boolean = false;
   launchOp() {
     const payload: any = {
       "org": this.WSorg,
@@ -591,17 +597,37 @@ export class GestionFacturasContabilizadasComponent {
       "getTipoRegistro": this.selectedFacturas.factdc,
       "getAnnoRegistro": this.selectedFacturas.facann,
       "getNumRegistro": this.selectedFacturas.facfac,
-      "indice": 0,
-      "numRegDev": 1
+      "indice": 0
     }
 
+    this.isLoadingData = true;
     this.http.post<any[]>(`${environment.backendUrl}/api/facturas/consulta`, payload).subscribe({
       next: (res) => {
-        // const facturaConsultada = res?.[0];
-        // const numOpeDefinitiva = facturaConsultada?.numOpeDefinitiva;
-        
+        this.isLoadingData = false;
+        this.pageConsulta = 0;
+        this.facturaConsultada = res;
+        this.showDataGrid = true;
+      },
+      error: (err) => {
+        this.isLoadingData = false;
+        this.consultaTableError = err.error.error || err.error;
       }
     });
+  }
+  pageConsulta = 0;
+  get paginatedData(): any[] {if (!this.facturaConsultada || this.facturaConsultada.length === 0) return []; const start = this.pageConsulta * this.pageSize; return this.facturaConsultada.slice(start, start + this.pageSize);}
+  get totalPagesData(): number {return Math.max(1, Math.ceil((this.facturaConsultada?.length ?? 0) / this.pageSize));}
+  prevPageData(): void {if (this.pageConsulta > 0) this.pageConsulta--;}
+  nextPageData(): void {if (this.pageConsulta < this.totalPagesData - 1) this.pageConsulta++;}
+  goToPageData(event: any): void { const inputPage = Number(event.target.value); 
+    if (inputPage >= 1 && inputPage <= this.totalPagesData) {this.pageConsulta = inputPage - 1;}
+  }
+
+  closeDataGrid() {
+    this.limpiarMEssages();
+    this.closeBuscarOp();
+    this.showDataGrid = false;
+    this.facturaConsultada = [];
   }
 
   //sub detail grid's functions
@@ -745,5 +771,6 @@ export class GestionFacturasContabilizadasComponent {
   limpiarMEssages() {
     this.facturaSuccesss = '';
     this.facturaError = '';
+    this.consultaTableError = '';
   }
 }

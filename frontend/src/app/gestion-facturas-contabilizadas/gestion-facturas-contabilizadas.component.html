@@ -442,8 +442,8 @@
                                 <td colspan="2">
                                     <button 
                                     class="purple-btn"
-                                    [disabled]="estadogc === 0" 
-                                    [class.disabled-btn]="estadogc === 0"
+                                    [disabled]="isBtnDsbld" 
+                                    [class.disabled-btn]="isBtnDsbld"
                                     (click)="openBuscarOp()"
                                     >Quitar Op.Contable</button>
                                 </td>
@@ -644,12 +644,70 @@
 <div class="modal-backdrop" *ngIf="buscarOpGrid"></div>
 <div class="delete-confirm-modal askGrid" *ngIf="buscarOpGrid">
     <p class="p-style">¿Quiere quitar la operación contable de la factura?</p>
-    <div *ngIf="isUpdating" class="loading-message">
+    <div *ngIf="isLoadingData" class="loading-message">
         <div class="spinner"></div>
-        <span>Actualizando</span>
+        <span>Cargando</span>
     </div>
     <div class="btns">
         <button class="red-btn" (click)="closeBuscarOp()">No</button>
         <button class="purple-btn" (click)="launchOp()">Sí</button>
+    </div>
+</div>
+
+<div class="modal-backdrop" *ngIf="showDataGrid"></div>
+<div class="factura-cargar albran-add" *ngIf="showDataGrid">
+    <div class="btns">
+        <button class="red-btn" (click)="closeDataGrid()">✖</button>
+    </div>
+    <div class="content-container">
+        <h1 class="errorBtn" *ngIf="consultaTableError">{{consultaTableError}}</h1>
+        <table class="main-table" *ngIf="paginatedData">
+            <thead>
+                <tr>
+                    <th>
+                        <p class="p-style">Numero de Obligacion definitiva</p>
+                    </th>
+                    <th>
+                        <p class="p-style">Numero de obligación previa</p>
+                    </th>
+                    <th>
+                        <p class="p-style">Importe de la obligacion reconocida</p>
+                    </th>
+                    <th>
+                        <p class="p-style">Importe de la orden de pago realizada</p>
+                    </th>
+                    <th>
+                        <p class="p-style">Importe del pago realizado</p>
+                    </th>
+                    <th>
+                        <p class="p-style">Situación en que se encuentra la factura</p>
+                    </th>
+                </tr>
+            </thead>
+            <tbody>
+                <tr *ngFor="let f of paginatedData">
+                    <td>{{f.numOpeDefinitiva}}</td>
+                    <td>{{f.numOpePrevia}}</td>
+                    <td>{{f.impReconocido}}</td>
+                    <td>{{f.impOrdenado}}</td>
+                    <td>{{f.impPagado}}</td>
+                    <td>{{f.estado}}</td>
+                </tr>
+            </tbody>
+        </table>
+        <div class="pagination-controls alignment">
+            <button (click)="prevPageData()" [disabled]="pageConsulta === 0">Anterior</button>
+            <span>Página</span>
+            <input
+                type="number"
+                min="1"
+                [max]="totalPagesData"
+                [value]="pageConsulta + 1"
+                (change)="goToPageData($event)"
+                class="pagination-input"
+            />
+            <span>de {{ totalPagesData }}</span>
+            <button (click)="nextPageData()" [disabled]="pageConsulta + 1 >= totalPagesData">Siguiente</button>
+        </div>
     </div>
 </div>
