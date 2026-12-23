@@ -32,7 +32,6 @@
 .art thead th:nth-child(5),
 .art thead th:nth-child(6),
 .art thead th:nth-child(9) {width: 10%;}
-.art tbody td:last-child {display: flex; align-items: center; }
 .art tbody td:nth-child(6) {justify-items: right !important;}
 .art tbody td:nth-child(8),
 .art tbody td:last-child,
