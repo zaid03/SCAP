@@ -43,6 +43,7 @@ import { SubfamiliaComponent } from './subfamilia/subfamilia.component';
 import { MonitorDe413Component } from './monitor-de-413/monitor-de-413.component';
 import { GestionFacturasContabilizadasComponent } from './gestion-facturas-contabilizadas/gestion-facturas-contabilizadas.component';
 import { ConsultaAnaliticaSolicitudesComponent } from './consulta-analitica-solicitudes/consulta-analitica-solicitudes.component';
+import { TranspasoFacturasComponent } from './transpaso-facturas/transpaso-facturas.component';
 
 export const routes: Routes = [
     { path: 'login', component: LoginComponent },
@@ -88,6 +89,7 @@ export const routes: Routes = [
     { path: 'monitor-413', component: MonitorDe413Component},
     { path: 'GFacturas-contabilizadas', component: GestionFacturasContabilizadasComponent},
     { path: 'CSolicitudes', component: ConsultaAnaliticaSolicitudesComponent},
+    { path : 'Ftranspaso', component: TranspasoFacturasComponent},
     { path: '', redirectTo: '/login', pathMatch: 'full' },
 ];
 

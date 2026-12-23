@@ -211,6 +211,9 @@ export class SidebarComponent implements OnInit {
       case 'CSolicitudes':
         this.router.navigate(['/CSolicitudes']);
         break;
+      case 'Ftranspaso':
+        this.router.navigate(['/Ftranspaso']);
+        break;
       default:
         break;
     }
