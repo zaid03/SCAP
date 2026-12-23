@@ -1,0 +1,15 @@
+/* search container and inputs */
+.margin-title {text-align: right; width: 100%;}
+.title-menu {width: 99%;}
+.title-area {width: 23%;}
+.search-container { gap: 20px; }
+.search-form { gap: 20px; }
+.more-search-options { display: flex; align-items: center; gap: 10px; }
+.select-style {height: 25px;}
+.select-style,
+.input-style {color: #25176b;}
+.successBtn { margin-top: 5px; }
+/* search container and inputs */
+/* table style */
+.main-list {margin-top: 10px;}
+/* table style */
