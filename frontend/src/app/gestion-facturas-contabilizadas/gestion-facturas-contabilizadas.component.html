@@ -80,7 +80,7 @@
                 </div>
             </div>
         </div>
-        <h1 class="successBtn" *ngIf="estadoMessage">{{estadoMessage}}</h1>
+        <h1 class="successBtn">{{estadoMessage}}</h1>
         <h1 class="successBtn" *ngIf="facturaSuccesss">{{facturaSuccesss}}</h1>
         <h1 class="errorBtn" *ngIf="facturaError">{{facturaError}}</h1>
         <div class="main-list">
@@ -665,6 +665,15 @@
             <thead>
                 <tr>
                     <th>
+                        <p class="p-style">Tipo</p>
+                    </th>
+                    <th>
+                        <p class="p-style">Año</p>
+                    </th>
+                    <th>
+                        <p class="p-style">Núm.Registro</p>
+                    </th>
+                    <th>
                         <p class="p-style">Numero de Obligacion definitiva</p>
                     </th>
                     <th>
@@ -686,6 +695,9 @@
             </thead>
             <tbody>
                 <tr *ngFor="let f of paginatedData">
+                    <td>{{f.tipoRegistro}}</td>
+                    <td>{{f.annoRegistro}}</td>
+                    <td>{{f.numRegistro}}</td>
                     <td>{{f.numOpeDefinitiva}}</td>
                     <td>{{f.numOpePrevia}}</td>
                     <td>{{f.impReconocido}}</td>
