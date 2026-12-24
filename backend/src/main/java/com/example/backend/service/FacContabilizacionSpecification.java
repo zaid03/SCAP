@@ -17,8 +17,7 @@ public class FacContabilizacionSpecification {
     private static final String TERNOM = "TERNOM";
     private static final String FACDOC = "FACDOC";
 
-    private FacContabilizacionSpecification() {
-    }
+    private FacContabilizacionSpecification() {}
 
     public static class SearchCriteria {
         public final Integer ent;
@@ -166,7 +165,7 @@ public class FacContabilizacionSpecification {
         } else if (onlyDigits && length > 5) {
             return cb.or(
                 cb.like(root.get("ter").get("TERNIF"), "%" + trimmed + "%"),
-                cb.like(cb.upper(root.get(FACDOC)), "%" + trimmed.toUpperCase() + "%")
+                cb.like(cb.upper(root.get("FACDOC")), "%" + trimmed.toUpperCase() + "%")
             );
         } else if (hasLetters && length > 5) {
             return searchByNifNameOrDoc(root, cb, trimmed);

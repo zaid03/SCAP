@@ -18,6 +18,7 @@
                             type="text" 
                             class="search-bar" 
                             placeholder="factura" 
+                            [(ngModel)]="facturaSearch"
                         >
                         <input 
                             type="text" 
@@ -26,7 +27,7 @@
                             disabled
                         />
                         <div class="more-search-options">
-                            <select class="select-style">
+                            <select class="select-style" [(ngModel)]="fechasType">
                                 <option value="registro">Registro</option>
                                 <option value="factura">Factura</option>
                             </select>
@@ -35,18 +36,20 @@
                                 type="date" 
                                 name="desde" 
                                 class="input-style" 
+                                [(ngModel)]="desde"
                             >   
                             Hasta
                             <input 
                                 type="date" 
                                 name="hasta" 
                                 class="input-style" 
+                                [(ngModel)]="hasta"
                             > 
                         </div>
                     </div>
                     <div class="btns">
-                        <button type="button" class="purple-btn" >Buscar</button>
-                        <button type="button" class="purple-btn" >Limpiar</button>
+                        <button type="button" class="purple-btn" (click)="search()">Buscar</button>
+                        <button type="button" class="purple-btn" (click)="limpiarSearch()">Limpiar</button>
                     </div>
                 </div>
             </div>

@@ -33,6 +33,7 @@ import com.example.backend.service.FacturaInsertService;
 import com.example.backend.service.FacturaSearch;
 import com.example.backend.service.SicalService;
 import com.example.backend.service.Monitor413Search;
+import com.example.backend.service.TranspasoFacturasSpecification;
 import com.example.backend.sqlserver2.model.Fac;
 import com.example.backend.sqlserver2.model.FacId;
 import com.example.backend.sqlserver2.model.Ter;
@@ -313,11 +314,6 @@ public class FacController {
             ResponseEntity<?> facturaResult = updateFacturaRecord(payload);
             if (facturaResult != null) return facturaResult;
             
-            // if (!payload.ESCONTRATO()) {
-            //     ResponseEntity<?> bolsaResult = procesarBolsas(payload);
-            //     if (bolsaResult != null) return bolsaResult;
-            // }
-            
             return ResponseEntity.noContent().build();
             
         } catch (DataAccessException ex) {
@@ -446,6 +442,34 @@ public class FacController {
             facRepository.save(facturaUpdate);
 
             return ResponseEntity.noContent().build();
+        } catch (DataAccessException ex) {
+            return ResponseEntity.status(HttpStatus.BAD_REQUEST).body(ERROR + ex.getMostSpecificCause().getMessage());
+        }
+    }
+
+    //transpaso de facturas fetch and search
+    @GetMapping("/transpaso-facturas")
+    public ResponseEntity<?> transpasoFacturas(
+        @RequestParam Integer ent,
+        @RequestParam String eje,
+        @RequestParam String cgecod,
+        @RequestParam(name = "main_search", required = false) String main_search,
+        @RequestParam(defaultValue = "registro") String fechaType,
+        @RequestParam(required = false) @DateTimeFormat(iso = DateTimeFormat.ISO.DATE_TIME) LocalDateTime desde,
+        @RequestParam(required = false) @DateTimeFormat(iso = DateTimeFormat.ISO.DATE_TIME) LocalDateTime hasta
+    ) {
+        try {
+            Specification<Fac> spec = TranspasoFacturasSpecification.searchTranspaso(
+                ent, eje, cgecod, main_search, fechaType, desde, hasta
+            );
+
+            List<Fac> facturas = facRepository.findAll(spec);
+
+            if (facturas.isEmpty()) {
+                return ResponseEntity.status(HttpStatus.NOT_FOUND).body(SIN_RESULTADO);
+            }
+
+            return ResponseEntity.ok(facturas);
         } catch (DataAccessException ex) {
             return ResponseEntity.status(HttpStatus.BAD_REQUEST).body(ERROR + ex.getMostSpecificCause().getMessage());
         }

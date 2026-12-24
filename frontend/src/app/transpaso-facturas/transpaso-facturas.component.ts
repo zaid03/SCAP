@@ -71,9 +71,9 @@ export class TranspasoFacturasComponent {
     this.limpiarMEssages();
     this.isLoading = true;
 
-    let params = `ent=${this.entcod}&eje=${this.eje}&cgecod=${this.cge}&facann=${this.eje}`;
+    let params = `ent=${this.entcod}&eje=${this.eje}&cgecod=${this.cge}`;
 
-    this.http.get<any>(`${environment.backendUrl}/api/fac/contabilizacion/search?${params}`).subscribe({
+    this.http.get<any>(`${environment.backendUrl}/api/fac/transpaso-facturas?${params}`).subscribe({
       next: (res) => {
         this.isLoading = false;
         this.page = 0;
@@ -81,6 +81,7 @@ export class TranspasoFacturasComponent {
         this.updatePagination();
       },
       error: (err) => {
+        this.facturas = [];
         this.isLoading = false;
         this.facturaError = err.error.error ?? err.error;
       }
@@ -96,7 +97,6 @@ export class TranspasoFacturasComponent {
       this.page = total - 1;
     }
   }
-
   get paginatedFacturas(): any[] { if (!this.facturas || this.facturas.length === 0) return [];
     const start = this.page * this.pageSize; return this.facturas.slice(start, start + this.pageSize);
   }
@@ -105,6 +105,51 @@ export class TranspasoFacturasComponent {
   nextPage(): void { if (this.page < this.totalPages - 1) this.page++; }
   goToPage(event: any): void {const inputPage = Number(event.target.value);
     if (inputPage >= 1 && inputPage <= this.totalPages) { this.page = inputPage - 1; }
+  }
+
+  facturaSearch: string = '';
+  fechasType: 'registro' | 'factura' = 'factura';
+  desde: string = '';
+  hasta: string = '';
+  search() {
+    this.limpiarMEssages();
+
+    let params = `ent=${this.entcod}&eje=${this.eje}&cgecod=${this.cge}`;
+
+    if (this.facturaSearch && this.facturaSearch.trim() !== '') {
+      params += `&main_search=${encodeURIComponent(this.facturaSearch)}`;
+    }
+    params += `&fechaType=${this.fechasType}`;
+    if (this.desde && this.desde.trim() !== '') {
+      params += `&desde=${this.desde}T00:00:00`;
+    }
+    if (this.hasta && this.hasta.trim() !== '') {
+      params += `&hasta=${this.hasta}T23:59:59`;
+    }
+
+    this.isLoading = true;
+    this.http.get<any>(`${environment.backendUrl}/api/fac/transpaso-facturas?${params}`).subscribe({
+      next: (res) => {
+        this.isLoading = false;
+        this.page = 0;
+        this.facturas = res;
+        this.updatePagination();
+      },
+      error: (err) => {
+        this.isLoading = false;
+        this.facturaError = err.error.error ?? err.error;
+        this.facturas = [];
+      }
+    });
+  }
+
+  limpiarSearch() {
+    this.facturaSearch = '';
+    this.fechasType = 'factura';
+    this.desde = '';
+    this.hasta = '';
+    this.facturas = [];
+    this.fetchFacturas();
   }
 
   sortField: 'facnum' | 'tercod' | 'ternom' | 'ternif' | 'facfre' | 'facimp' | 'facdto' | 'facdoc' | 'facann' | 'facfac' | 'facdat' | 'factxt' | 'facado' |'FFACFCO' | null = null;
