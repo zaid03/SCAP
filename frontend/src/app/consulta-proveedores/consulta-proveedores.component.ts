@@ -442,9 +442,9 @@ export class ConsultaProveedoresComponent {
   goToPageArticulos(event: any) { const inputPage = Number(event.target.value); if (inputPage >= 1 && inputPage <= this.totalPagesArticulos) {this.pageArticulo = inputPage - 1;}}
 
   getDescription(row: any, index: number, artcod: string, afacod: string, asucod: string){
-    if (artcod === '*') {
-      if (asucod === '*') {
-        this.http.get<any[]>(`${environment.backendUrl}/api/afa/art-name/${this.entcod}/${afacod}`).subscribe({
+    if (artcod === '*' || '') {
+      if (asucod === '*' || '') {
+        this.http.get<any[]>(`${environment.backendUrl}/api/afa/by-ent/${this.entcod}/${afacod}`).subscribe({
           next: (response) => {
             const respArray = Array.isArray(response) ? response : response ? [response] : [];
             const afades = respArray[0]?.afades;

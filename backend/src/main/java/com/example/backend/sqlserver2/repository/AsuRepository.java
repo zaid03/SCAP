@@ -22,7 +22,7 @@ import com.example.backend.dto.ArticuloSubfamilia;
 @Repository
 public interface AsuRepository extends JpaRepository<Asu, AsuId>, JpaSpecificationExecutor<Asu> {
     //find an art name to add subs
-    List<Asu> findByENTAndAFACODAndASUCOD(int ENT, String AFACOD, String ASUCOD);
+    List<AsuSubfamiliaProjection> findByENTAndAFACODAndASUCOD(int ENT, String AFACOD, String ASUCOD);
 
     //for deleting familias
     @Modifying

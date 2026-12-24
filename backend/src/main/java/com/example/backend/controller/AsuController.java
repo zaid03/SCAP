@@ -22,6 +22,7 @@ import com.example.backend.dto.subfamiliaConsultaDto;
 import com.example.backend.service.subfamiliaConsultaSearch;
 import com.example.backend.sqlserver2.model.Asu;
 import com.example.backend.sqlserver2.model.AsuId;
+import com.example.backend.dto.AsuSubfamiliaProjection;
 import com.example.backend.sqlserver2.repository.AsuRepository;
 
 import jakarta.transaction.Transactional;
@@ -88,15 +89,13 @@ public class AsuController {
         @PathVariable String asucod
     ) {
         try {
-            List<Asu> subfamilias = asuRepository.findByENTAndAFACODAndASUCOD(ent, afacod, asucod);
+            List<AsuSubfamiliaProjection> subfamilias = asuRepository.findByENTAndAFACODAndASUCOD(ent, afacod, asucod);
             if(subfamilias.isEmpty()) {
-                return ResponseEntity.status(HttpStatus.NOT_FOUND)
-                    .body(SIN_RESULTADO);
+                return ResponseEntity.status(HttpStatus.NOT_FOUND).body(SIN_RESULTADO);
             }
             return ResponseEntity.ok(subfamilias);
         } catch (DataAccessException ex) {
-            return ResponseEntity.status(HttpStatus.BAD_REQUEST)
-                .body(ERROR + ex.getMostSpecificCause().getMessage());
+            return ResponseEntity.status(HttpStatus.BAD_REQUEST).body(ERROR + ex.getMostSpecificCause().getMessage());
         }
     }
 
