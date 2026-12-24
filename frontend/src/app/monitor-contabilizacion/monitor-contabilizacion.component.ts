@@ -248,10 +248,10 @@ export class MonitorContabilizacionComponent {
 
   private applyExcelCurrencyFormat(
     worksheet: XLSX.WorkSheet,
-    rowCount: number
+    rowCount: number,
+    currencyColumns: number[]
   ): void {
     const currencyFormat = '#,##0.00 [$€-es-ES]';
-    const currencyColumns = [5, 13];
 
     for (let rowIndex = 2; rowIndex < rowCount + 2; rowIndex++) {
       for (const columnIndex of currencyColumns) {
@@ -259,8 +259,8 @@ export class MonitorContabilizacionComponent {
           r: rowIndex,
           c: columnIndex
         });
-        const cell = worksheet[cellAddress];
 
+        const cell = worksheet[cellAddress];
         if (!cell) continue;
 
         cell.v = this.parseMoney(cell.v);
@@ -411,6 +411,7 @@ export class MonitorContabilizacionComponent {
       { wch: 15 }
     ];
   
+    this.applyExcelCurrencyFormat(worksheet, exportRows.length, [5]);
     const workbook = XLSX.utils.book_new();
     XLSX.utils.book_append_sheet(workbook, worksheet, 'Facturas');
     const buffer = XLSX.write(workbook, { bookType: 'xlsx', type: 'array' });
