@@ -71,8 +71,8 @@ public class AsuControllerTest {
 
     @Test
     void getArtName_returnsListOr404() throws Exception {
-        Asu a = new Asu(); a.setASUCOD("C1"); a.setASUDES("desc");
-        when(asuRepository.findByENTAndAFACODAndASUCOD(1, "AF", "C1")).thenReturn(List.of(a));
+        when(asuRepository.findByENTAndAFACODAndASUCOD(1, "AF", "C1"))
+            .thenReturn(List.of(projectedSubfamilia()));
 
         mockMvc.perform(get("/api/asu/art-name/1/AF/C1").accept(MediaType.APPLICATION_JSON))
             .andDo(print())
@@ -469,7 +469,8 @@ public class AsuControllerTest {
             .andExpect(status().isBadRequest())
             .andExpect(content().string(containsString("Faltan datos obligatorios")));
 
-        when(asuRepository.findByENTAndAFACODAndASUCOD(1, "A", "X")).thenReturn(List.of(new Asu()));
+        when(asuRepository.findByENTAndAFACODAndASUCOD(1, "A", "X"))
+            .thenReturn(List.of(projectedSubfamilia()));
         mockMvc.perform(post("/api/asu/Insert-Subfamilia")
                 .contentType(MediaType.APPLICATION_JSON)
                 .content(objectMapper.writeValueAsString(payload)))

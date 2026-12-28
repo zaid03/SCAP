@@ -784,15 +784,9 @@ export class MonitorDe413Component {
         "usu": environment.sicalUsername,
         "pwd": environment.sicalPassword,
         "publicKey": environment.sicalPublicKey,
-        "tipoDocumento": 0,
-        "cge": this.centroGestor,
-        "situacionIgual": "08",
-        "estado": 0,
-        "getTipoRegistro": factdc,
-        "getAnnoRegistro": facann,
-        "getNumRegistro": facfac,
-        "indice": 0,
-        "numRegDev": 1
+        "tipoRegistro": factdc,
+        "annoRegistro": facann,
+        "numRegistro": facfac
       }
 
       this.http.post<any[]>(`${environment.backendUrl}/api/facturas/consulta`, payload).subscribe({

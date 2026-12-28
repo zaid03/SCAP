@@ -590,27 +590,25 @@ export class GestionFacturasContabilizadasComponent {
       "usu": environment.sicalUsername,
       "pwd": environment.sicalPassword,
       "publicKey": environment.sicalPublicKey,
-      "tipoDocumento": 0,
-      "cge": this.centroGestor,
-      "situacionIgual": "08",
-      "estado": 0,
-      "getTipoRegistro": this.selectedFacturas.factdc,
-      "getAnnoRegistro": this.selectedFacturas.facann,
-      "getNumRegistro": this.selectedFacturas.facfac,
-      "indice": 0
+      "tipoRegistro": this.selectedFacturas.factdc,
+      "annoRegistro": this.selectedFacturas.facann,
+      "numRegistro": this.selectedFacturas.facfac,
     }
 
     this.isLoadingData = true;
     this.http.post<any[]>(`${environment.backendUrl}/api/facturas/consulta`, payload).subscribe({
       next: (res) => {
         this.isLoadingData = false;
+        this.buscarOpGrid = false;
         this.pageConsulta = 0;
         this.facturaConsultada = res;
         this.showDataGrid = true;
       },
       error: (err) => {
         this.isLoadingData = false;
-        this.consultaTableError = err.error.error || err.error;
+        this.buscarOpGrid = false;
+        this.consultaTableError = err.error?.error || err.error || 'Erreur lors de la consultation de la facture.';
+        this.showDataGrid = true;
       }
     });
   }
