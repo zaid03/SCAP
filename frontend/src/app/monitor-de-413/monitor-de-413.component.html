@@ -79,15 +79,6 @@
         </div>
         <h1 class="successBtn" *ngIf="mainFacturaSuccess">{{mainFacturaSuccess}}</h1>
         <h1 class="errorBtn" *ngIf="mainFacturaError">{{mainFacturaError}}</h1>
-        <div *ngIf="OpContableErrores.length">
-            <p
-                *ngFor="let result of OpContableErrores"
-                [class.successBtn]="result.type === 'success'"
-                [class.errorBtn]="result.type === 'error'"
-            >
-                {{ result.message }}
-            </p>
-        </div>
         <div class="main-list">
             <div *ngIf="isBuscar" class="loading-message">
                 <div class="spinner"></div>
@@ -649,4 +640,18 @@
         <button class="red-btn" (click)="closeBuscarOp()">No</button>
         <button class="purple-btn" (click)="launchOp()">Sí</button>
     </div>
+</div>
+
+<div class="modal-backdrop" *ngIf="OpContableErrores.length"></div>
+<div class="delete-confirm-modal askGrid mnrAdj" *ngIf="OpContableErrores.length">
+    <div class="btns msgFix">
+        <button class="red-btn" (click)="closeMessages()">✖</button>
+    </div>
+    <p
+        *ngFor="let result of OpContableErrores"
+        [class.successBtn]="result.type === 'success'"
+        [class.errorBtn]="result.type === 'error'"
+    >
+        {{ result.message }}
+    </p>
 </div>

@@ -63,11 +63,15 @@
                 </div>
             </div>
         </div>
-        <div class="transpasar-container">
-            <button class="purple-btn">
+        <div class="extra">
+            <button 
+                class="purple-btn"
+                [disabled]="this.selectedFacturasTrans.length === 0" 
+                [ngClass]="{ 'disabled-btn': this.selectedFacturasTrans.length === 0 }"
+            >
                 TRASPASAR DE EJERCICIO
             </button>
-            <p class="p-style">5 facturas selleceted</p>
+            <p class="p-style" *ngIf="selectedFacturasTrans.length">{{selectedFacturasTrans.length}} facturas seleccionadas</p>
         </div>
         <h1 class="errorBtn" *ngIf="facturaError">{{facturaError}}</h1>
         <h1 class="successBtn" *ngIf="facturaSuccess">{{facturaSuccess}}</h1>
@@ -157,8 +161,14 @@
                     </tr>
                 </thead>
                 <tbody>
-                    <tr *ngFor="let f of paginatedFacturas">
-                        <td (click)="showDetails(f)" style="cursor: pointer;"
+                    <tr 
+                        *ngFor="let f of paginatedFacturas"
+                        (click)="selectFacturas(f)"
+                        [class.selected-row]="isFacturaSelected(f)"
+                        style="cursor: pointer;"
+                    >
+                        <td 
+                            (click)="showDetails(f); $event.stopPropagation()"
                         >{{f.facnum}}</td>
                         <td>{{f.tercod}}</td>
                         <td>{{f.ter.ternom}}</td>

@@ -43,3 +43,6 @@
 .albaranes-btns {display: flex; justify-content: center; align-items: center; justify-content: center;}
 .g-c-btns {gap: 10px;}
 /* sub detail grids */
+/* transpasar */
+.extra {margin: 10px; width: 100%; display: flex; flex-direction: column; align-items: center;}
+/* transpasar */

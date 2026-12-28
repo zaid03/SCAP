@@ -113,6 +113,7 @@ export class TranspasoFacturasComponent {
   hasta: string = '';
   search() {
     this.limpiarMEssages();
+    this.selectedFacturasTrans = [];
 
     let params = `ent=${this.entcod}&eje=${this.eje}&cgecod=${this.cge}`;
 
@@ -149,6 +150,7 @@ export class TranspasoFacturasComponent {
     this.desde = '';
     this.hasta = '';
     this.facturas = [];
+    this.selectedFacturasTrans = [];
     this.fetchFacturas();
   }
 
@@ -581,7 +583,22 @@ export class TranspasoFacturasComponent {
   }
 
   //transpasar factura's functions
-  
+  selectedFacturasTrans: any[] = [];
+  selectFacturas(factura: any) {
+    if (this.selectedFacturasTrans.includes(factura)) {
+      const index = this.selectedFacturasTrans.indexOf(factura);
+      if(index !== -1) {
+        this.selectedFacturasTrans.splice(index, 1);
+      }
+    } else {
+      this.selectedFacturasTrans = [...this.selectedFacturasTrans, factura];
+    }
+  }
+
+  isFacturaSelected(a: any): boolean {
+    return this.selectedFacturasTrans.includes(a);
+  }
+
   //misc
   limpiarMEssages() {
     this.facturaSuccess = '';

@@ -804,7 +804,7 @@ export class MonitorDe413Component {
 
           const rawDate = String(facturaConsultada?.fecAprobacion ?? '').trim();
           if (rawDate) {
-            const isoDate = /^\d{8}$/.test(rawDate) ? `${rawDate.slice(0, 4)}-${rawDate.slice(4, 6)}-${rawDate.slice(6, 8)}` : rawDate;
+            const isoDate = /^\d{8}$/.test(rawDate) ? `${rawDate.slice(0, 4)}-${rawDate.slice(4, 6)}-${rawDate.slice(6, 8)}` : /^(\d{2})\/(\d{2})\/(\d{4})$/.test(rawDate) ? `${rawDate.slice(6, 10)}-${rawDate.slice(3, 5)}-${rawDate.slice(0, 2)}` : rawDate;
             const facfco = /^\d{4}-\d{2}-\d{2}$/.test(isoDate) ? `${isoDate}T00:00:00` : isoDate || null;
 
             const payloadFactura = {
@@ -847,6 +847,12 @@ export class MonitorDe413Component {
         }
       });
     });
+  }
+
+  closeMessages() {
+    this.limpiarMEssages();
+    this.OpContableErrores = [];
+    this.selectedFacturasOp = [];
   }
 
   //misc 

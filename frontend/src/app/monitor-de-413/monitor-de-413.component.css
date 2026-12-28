@@ -45,4 +45,6 @@
 /* sub detail grids */
 /* op Buscar grid */
 .askGrid .btns {justify-content: center;}
+.mnrAdj {width: 35% !important;}
+.msgFix {display: flex; justify-content: flex-end !important; margin-bottom: 10px;}
 /* op buscar grid */
