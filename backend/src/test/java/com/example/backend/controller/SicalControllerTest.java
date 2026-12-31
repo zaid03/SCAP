@@ -12,9 +12,10 @@ import org.springframework.test.web.servlet.MockMvc;
 import static org.springframework.test.web.servlet.result.MockMvcResultHandlers.print;
 
 import com.example.backend.service.SicalService;
+import com.example.backend.dto.CuentaBancaria;
+import com.example.backend.dto.Tercero;
 
 import java.util.List;
-import java.util.Map;
 
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.Mockito.*;
@@ -52,10 +53,12 @@ public class SicalControllerTest {
 
     @Test
     void getTerceros_allParams_forwardsToService_andReturnsList() throws Exception {
-        @SuppressWarnings("unchecked")
-        List<Object> dummy = (List<Object>)(List<?>) List.of(Map.of("nif", "111X", "nombre", "Alice", "codigo", "123"));
+        Tercero tercero = new Tercero();
+        tercero.setNIFtercero("111X");
+        tercero.setNomTercero("Alice");
+        tercero.setIdenTercero("123");
         when(sicalService.getTerceros("111X", "Alice", "123", "ORG1", "ENT1", "2024"))
-            .thenReturn((List) dummy);
+            .thenReturn(List.of(tercero));
 
         mockMvc.perform(get("/api/sical/terceros")
                 .param("nif", "111X")
@@ -68,6 +71,31 @@ public class SicalControllerTest {
             .andExpect(status().isOk());
 
         verify(sicalService).getTerceros("111X", "Alice", "123", "ORG1", "ENT1", "2024");
+    }
+
+    @Test
+    void getTerceros_omitsBankAccountsFromSearchResponse() throws Exception {
+        Tercero tercero = new Tercero();
+        tercero.setIdenTercero("SICAL-ID");
+        tercero.setNomTercero("Alice");
+        tercero.setNIFtercero("111X");
+        tercero.setCuentasBancarias(List.of(new CuentaBancaria("1", "ACTIVE")));
+        when(sicalService.getTerceros(null, "Alice", null, "ORG1", "ENT1", "2024"))
+            .thenReturn(List.of(tercero));
+
+        mockMvc.perform(get("/api/sical/terceros")
+                .param("nom", "Alice")
+                .param("orgCode", "ORG1")
+                .param("entidad", "ENT1")
+                .param("eje", "2024")
+                .accept(MediaType.APPLICATION_JSON))
+            .andExpect(status().isOk())
+            .andExpect(jsonPath("$[0].idenTercero").value("SICAL-ID"))
+            .andExpect(jsonPath("$[0].nomTercero").value("Alice"))
+            .andExpect(jsonPath("$[0].niftercero").value("111X"))
+            .andExpect(jsonPath("$[0].cuentasBancarias", hasSize(0)));
+
+        verify(sicalService).getTerceros(null, "Alice", null, "ORG1", "ENT1", "2024");
     }
 
     @Test

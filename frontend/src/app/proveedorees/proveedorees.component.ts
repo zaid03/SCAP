@@ -991,11 +991,20 @@ export class ProveedoreesComponent {
 
     this.http.get<any[]>(apiUrl).subscribe({
       next: (response) => {
-        const mappedResults = (response || []).map(d => ({
+        if (!Array.isArray(response)) {
+          this.anadirProveedorErrorMessage = 'El servidor devolvió una respuesta de proveedores no válida';
+          this.proveedoresSearchResults = [];
+          this.fullProveedoresSearchResults = [];
+          this.proveedoresSearchPage = 0;
+          this.isSearching = false;
+          return;
+        }
+
+        const mappedResults = response.map(d => ({
           ENT: this.entcod?.toString() || '',
           TERNOM: d.nomTercero ?? '',
           TERALI: d.apellTercero ?? '',
-          NIF: d.niftercero ?? d.ternif ?? '',
+          NIF: d.niftercero ?? d.NIFtercero ?? d.ternif ?? '',
           TERDOM: d.domicilio ?? '',
           TERCPO: d.codigoPostal ?? '',
           TERTEL: d.telefono ?? '',
@@ -1016,7 +1025,10 @@ export class ProveedoreesComponent {
         this.isSearching = false;
       },
       error: (err) => {
-        this.anadirProveedorErrorMessage = err.error.error ?? err.error;
+        this.anadirProveedorErrorMessage =
+          typeof err.error === 'string'
+            ? err.error
+            : err.error?.message ?? 'No se pudieron cargar los proveedores de Sicalwin';
         this.proveedoresSearchResults = [];
         this.fullProveedoresSearchResults = [];
         this.proveedoresSearchPage = 0;

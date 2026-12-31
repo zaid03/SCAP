@@ -35,6 +35,7 @@ public class SicalController {
     ) {
         try {
             List<Tercero> result = sicalService.getTerceros(nif, nom, codigo, orgCode, entidad, eje);
+            result.forEach(tercero -> tercero.setCuentasBancarias(List.of()));
             return ResponseEntity.ok(result);
         } catch (Exception e) {
             return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR)

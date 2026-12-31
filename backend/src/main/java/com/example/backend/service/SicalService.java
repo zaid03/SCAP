@@ -1,10 +1,17 @@
 package com.example.backend.service;
 
 import java.io.ByteArrayInputStream;
+import java.io.IOException;
+import java.nio.file.Files;
+import java.nio.file.Path;
 import java.nio.charset.StandardCharsets;
+import java.nio.file.StandardOpenOption;
+import java.time.Instant;
 import java.util.ArrayList;
 import java.util.Arrays;
+import java.util.HashMap;
 import java.util.List;
+import java.util.Map;
 import java.util.regex.Pattern;
 
 import javax.xml.parsers.DocumentBuilder;
@@ -28,8 +35,13 @@ import com.example.sical.CryptoSical;
 @Service
 public class SicalService {
 
+  private static final Object RESPONSE_LOG_LOCK = new Object();
+
   @Value("${sical.ws.url}")           
     private String wsUrl;
+
+    @Value("${sical.response.log.path:build/logs/sical-terceros-response.log}")
+    private String responseLogPath;
     
     @Value("${sical.username}")
     private String username;
@@ -100,15 +112,17 @@ public class SicalService {
         String responseXml = restTemplate.postForObject(wsUrl, request, String.class);
 
         System.out.println("========== RAW SICAL RESPONSE ==========");
-System.out.println(responseXml);
-System.out.println("Contains detbco: " +
-        (responseXml != null && responseXml.contains("detbco")));
-System.out.println("Contains TDB_SIT: " +
-        (responseXml != null && responseXml.contains("TDB_SIT")));
-System.out.println("Contains TDB_ORD: " +
-        (responseXml != null && responseXml.contains("TDB_ORD")));
-System.out.println("========== END RAW SICAL RESPONSE ==========");
+        System.out.println(responseXml);
+        System.out.println("Contains detbco: " +
+                (responseXml != null && responseXml.contains("detbco")));
+        System.out.println("Contains TDB_SIT: " +
+                (responseXml != null && responseXml.contains("TDB_SIT")));
+        System.out.println("Contains TDB_ORD: " +
+                (responseXml != null && responseXml.contains("TDB_ORD")));
+        System.out.println("========== END RAW SICAL RESPONSE ==========");
 
+        Path logPath = writeRawResponseLog(responseXml);
+        System.out.println("Full Sical response saved to: " + logPath);
 
         return parseTerceros(responseXml);
         } catch (XmlParsingException ex) {
@@ -118,6 +132,39 @@ System.out.println("========== END RAW SICAL RESPONSE ==========");
         }
     }
 
+    private Path writeRawResponseLog(String responseXml) throws IOException {
+        Path logPath = Path.of(responseLogPath).toAbsolutePath();
+        Path parent = logPath.getParent();
+        if (parent != null) {
+            Files.createDirectories(parent);
+        }
+
+        String logEntry = "========== RAW SICAL RESPONSE " + Instant.now() + " =========="
+            + System.lineSeparator()
+            + String.valueOf(responseXml)
+            + System.lineSeparator()
+            + "Contains detbco: " + (responseXml != null && responseXml.contains("detbco"))
+            + System.lineSeparator()
+            + "Contains TDB_SIT: " + (responseXml != null && responseXml.contains("TDB_SIT"))
+            + System.lineSeparator()
+            + "Contains TDB_ORD: " + (responseXml != null && responseXml.contains("TDB_ORD"))
+            + System.lineSeparator()
+            + "========== END RAW SICAL RESPONSE =========="
+            + System.lineSeparator()
+            + System.lineSeparator();
+
+        synchronized (RESPONSE_LOG_LOCK) {
+            Files.writeString(
+                logPath,
+                logEntry,
+                StandardCharsets.UTF_8,
+                StandardOpenOption.CREATE,
+                StandardOpenOption.APPEND
+            );
+        }
+        return logPath;
+    }
+
     private List<Tercero> parseTerceros(String xml) throws XmlParsingException {
         List<Tercero> result = new ArrayList<>();
         
@@ -125,11 +172,11 @@ System.out.println("========== END RAW SICAL RESPONSE ==========");
             String sml = extractAndUnescapeXmlContent(xml);
             Document doc = parseXmlDocument(sml);
             NodeList tercerosNodes = doc.getElementsByTagName("tercero");
-            List<CuentaBancaria> cuentasBancarias = parseCuentasBancarias(doc);
+            Map<String, List<CuentaBancaria>> cuentasPorTercero = parseCuentasBancarias(doc);
 
             for (int i = 0; i < tercerosNodes.getLength(); i++) {
                 Tercero t = parseTerceroFromElement((Element) tercerosNodes.item(i));
-                t.setCuentasBancarias(cuentasBancarias);
+                t.setCuentasBancarias(cuentasPorTercero.getOrDefault(t.getIdenTercero(), List.of()));
                 result.add(t);
             }
         } catch (XmlParsingException ex) {
@@ -141,25 +188,29 @@ System.out.println("========== END RAW SICAL RESPONSE ==========");
         return result;
     }
 
-    private List<CuentaBancaria> parseCuentasBancarias(Document doc) {
-        List<CuentaBancaria> cuentas = new ArrayList<>();
+    private Map<String, List<CuentaBancaria>> parseCuentasBancarias(Document doc) {
+        Map<String, List<CuentaBancaria>> cuentasPorTercero = new HashMap<>();
         NodeList bankNodes = doc.getElementsByTagName("detbco");
 
         for (int i = 0; i < bankNodes.getLength(); i++) {
             String raw = bankNodes.item(i).getTextContent();
 
             String[] parts = raw.split(Pattern.quote("-@-"), -1);
+            String idenTercero = parts.length > 0 ? parts[0].trim() : "";
+            if (idenTercero.isEmpty()) {
+                continue;
+            }
 
             String TDB_ORD = parts.length > 1 ? parts[1].trim() : "";
             String TDB_SIT = parts.length > 7 ? parts[7].trim() : "";
 
-            cuentas.add(new CuentaBancaria(
+            cuentasPorTercero.computeIfAbsent(idenTercero, key -> new ArrayList<>()).add(new CuentaBancaria(
                     TDB_ORD,
                     TDB_SIT
             ));
         }
 
-        return cuentas;
+        return cuentasPorTercero;
     }
 
     private String extractAndUnescapeXmlContent(String xml) {

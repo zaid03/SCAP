@@ -1239,10 +1239,10 @@ public class SicalServiceTest {
             "<?xml version=\"1.0\"?>" +
             "<data>" +
                 "<tercero>" +
-                    "<idenTercero>ID001</idenTercero>" +
+                    "<detter>ID001-@-NIF001-@-TYPE-@--@-Juan</detter>" +
                     "<nomTercero>Juan</nomTercero>" +
                 "</tercero>" +
-                "<detbco>AAA-@-ORD001-@-CCC-@-DDD-@-EEE-@-FFF-@-GGG-@-ACTIVA</detbco>" +
+                "<detbco>ID001-@-ORD001-@-CCC-@-DDD-@-EEE-@-FFF-@-GGG-@-ACTIVA</detbco>" +
             "</data>";
 
         Method method = SicalService.class.getDeclaredMethod(
@@ -1268,5 +1268,32 @@ public class SicalServiceTest {
             "ACTIVA",
             result.get(0).getCuentasBancarias().get(0).TDB_SIT()
         );
+    }
+
+    @Test
+    void parseTerceros_associatesBankAccountsOnlyWithMatchingTercero() throws Exception {
+        String xml =
+            "<?xml version=\"1.0\"?>" +
+            "<data>" +
+                "<tercero><detter>ID001-@-NIF001-@-TYPE-@--@-Juan</detter></tercero>" +
+                "<tercero><detter>ID002-@-NIF002-@-TYPE-@--@-Maria</detter></tercero>" +
+                "<detbco>ID001-@-1-@--@--@-70-@-ACCOUNT1-@--@-ACTIVE</detbco>" +
+                "<detbco>ID002-@-2-@--@--@-71-@-ACCOUNT2-@--@-BLOCKED</detbco>" +
+                "<detbco>ID003-@-3-@--@--@-72-@-ACCOUNT3-@--@-ACTIVE</detbco>" +
+            "</data>";
+
+        Method method = SicalService.class.getDeclaredMethod("parseTerceros", String.class);
+        method.setAccessible(true);
+
+        @SuppressWarnings("unchecked")
+        List<Tercero> result = (List<Tercero>) method.invoke(service, xml);
+
+        assertEquals(2, result.size());
+        assertEquals(1, result.get(0).getCuentasBancarias().size());
+        assertEquals("1", result.get(0).getCuentasBancarias().get(0).TDB_ORD());
+        assertEquals("ACTIVE", result.get(0).getCuentasBancarias().get(0).TDB_SIT());
+        assertEquals(1, result.get(1).getCuentasBancarias().size());
+        assertEquals("2", result.get(1).getCuentasBancarias().get(0).TDB_ORD());
+        assertEquals("BLOCKED", result.get(1).getCuentasBancarias().get(0).TDB_SIT());
     }
 }
