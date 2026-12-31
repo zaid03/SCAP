@@ -670,6 +670,20 @@ export class MonitorContabilizacionComponent {
     }
   }
 
+  selectingAll(facturas: any[]) {
+    this.caughtFacturas = [...new Set([...this.caughtFacturas, ...facturas])];
+  }
+
+  deselectingAll(facturas: any[]) {
+    const pageInvoices = new Set(facturas);
+    this.caughtFacturas = this.caughtFacturas.filter(factura => !pageInvoices.has(factura));
+  }
+
+  get isSelectedAll(): boolean {
+    const currentPage = this.paginatedFacturas;
+    return currentPage.length > 0 && currentPage.every(factura => this.caughtFacturas.includes(factura));
+  }
+
   isFacturaSelected(a: any) {
     return this.caughtFacturas.includes(a);
   }

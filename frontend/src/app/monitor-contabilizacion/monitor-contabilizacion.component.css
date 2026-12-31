@@ -42,7 +42,7 @@
 /* contabilizar-container */
 .contabilizar-container {width: 100%; display: flex; justify-content: center; gap: 10px;}
 .cont-date {display: flex;  align-items: center; gap: 10px;}
-.cont-btn {display: flex; flex-direction: column; justify-content: center;}
+.cont-btn {display: flex;  justify-content: center; gap: 10px;}
 /* contabilizar-container */
 /* other grids */
 .saved-details {width: 100%; align-items: center;}

@@ -87,6 +87,22 @@
             </div>
             <div class="cont-btn">
                 <button 
+                    class="red-btn"
+                    (click)="deselectingAll(paginatedFacturas)"
+                    *ngIf="isSelectedAll"
+                >
+                    Deseleccionar todas
+                </button>
+                <button 
+                    class="purple-btn"
+                    (click)="selectingAll(paginatedFacturas)"
+                    [disabled]="estadogc === null || estadogc > 0"
+                    [ngClass]="{ 'disabled-btn': estadogc === null || estadogc > 0 }" 
+                    *ngIf="!isSelectedAll"
+                >
+                    Selectionar todas
+                </button>
+                <button 
                     class="purple-btn"
                     (click)="contabilizarChecks()"
                     [disabled]="estadogc === null || estadogc > 0"
