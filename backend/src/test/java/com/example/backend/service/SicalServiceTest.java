@@ -3,6 +3,7 @@ package com.example.backend.service;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
+import org.junit.jupiter.api.io.TempDir;
 import org.mockito.junit.jupiter.MockitoExtension;
 import org.springframework.test.util.ReflectionTestUtils;
 import org.springframework.web.client.RestTemplate;
@@ -23,6 +24,7 @@ import com.example.backend.exception.XmlParsingException;
 
 import java.lang.reflect.InvocationTargetException;
 import java.lang.reflect.Method;
+import java.nio.file.Path;
 import java.util.List;
 
 import static org.junit.jupiter.api.Assertions.*;
@@ -31,6 +33,9 @@ import static org.junit.jupiter.api.Assertions.*;
 public class SicalServiceTest {
 
     private SicalService service;
+
+    @TempDir
+    Path tempDir;
 
     private static final String ORG_CODE = "ORG001";
     private static final String ENTIDAD = "1";
@@ -43,6 +48,7 @@ public class SicalServiceTest {
         ReflectionTestUtils.setField(service, "username", "testuser");
         ReflectionTestUtils.setField(service, "password", "testpass");
         ReflectionTestUtils.setField(service, "publicKey", "-----BEGIN PUBLIC KEY-----\nMIIBIjANBgkqhkiG9w0BAQEFAAOCAQ8AMIIBCgKCAQEA...");
+        ReflectionTestUtils.setField(service, "responseLogPath", tempDir.resolve("sical-response.log").toString());
     }
 
     @Test
